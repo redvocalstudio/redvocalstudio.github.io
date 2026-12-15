@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red 歌唱課預約</title>
+<meta name="description" content="Red 歌唱課｜一對一・每堂 60 分鐘・線上購買堂數與預約上課">
+<meta property="og:title" content="Red 歌唱課預約">
+<meta property="og:description" content="一對一歌唱課，週六 11:00–20:00、週日 11:00–18:00，線上購買堂數與預約。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e9e8e5; --card:#f7f6f4; --ink:#1b1b1b; --mute:#6a6a6a; --line:#c9c7c2;
+  --red:#c8201a; --red-ink:#fff; --pend:#d9d6d0; --full:#3a3a3a; --full-ink:#bdbdbd;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#141414; --card:#1f1f1f; --ink:#ececec; --mute:#9a9a9a; --line:#353535;
+    --red:#e0352c; --pend:#2c2c2c; --full:#0d0d0d; --full-ink:#5e5e5e;}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#1b1b1b;color:#f2f2f2;border-bottom:6px solid var(--red)}
+header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between}
+.brand{font:700 clamp(44px,9vw,72px)/1 Oswald,sans-serif;letter-spacing:.02em;margin:0}
+.brand span{color:var(--red)}
+.sub{margin:6px 0 0;color:#b9b9b9;font-size:15px}
+.hours{display:grid;gap:2px;font-size:14px;color:#d6d6d6}
+.hours b{font:500 15px Oswald,sans-serif;color:#fff;margin-right:8px;letter-spacing:.04em}
+.tabs{display:flex;gap:4px;margin-top:22px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;background:none;border:0;color:#bdbdbd;padding:12px 16px;min-height:48px;cursor:pointer;font-weight:500;font-size:16px;border-bottom:4px solid transparent;margin-bottom:-6px}
+.tab[aria-selected=true]{color:#fff;border-bottom-color:var(--red);background:#2a2a2a}
+.tab:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+</style>
+<header>
+  <div class="wrap">
+    <div>
+      <h1 class="brand">RED<span>.</span></h1>
+      <p class="sub">歌唱課 ・ 一對一 ・ 每堂 60 分鐘 ・ <span style="white-space:nowrap">先購買堂數，再預約上課</span></p>
+    </div>
+    <div class="hours">
+      <div><b>SAT</b>週六 11:00 – 20:00</div>
+      <div><b>SUN</b>週日 11:00 – 18:00</div>
+    </div>
+  </div>
+  <div class="wrap">
+    <nav class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="book" aria-selected="true">預約上課</button>
+      <button class="tab" role="tab" data-tab="buy" aria-selected="false">購買堂數</button>
+      <button class="tab" role="tab" data-tab="me" aria-selected="false">我的堂數</button>
+    </nav>
+  </div>
+</header>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:20px 0 8px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--mute)}
+.legend i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;border:1.5px solid var(--line)}
+.sw-open{background:var(--card);border-color:var(--red)!important}
+.sw-pend{background:repeating-linear-gradient(45deg,var(--pend) 0 4px,var(--card) 4px 8px)}
+.sw-full{background:var(--full);border-color:var(--full)!important}
+.ghost{background:none;border:1.5px solid var(--ink);padding:8px 16px;min-height:44px;cursor:pointer;font-weight:500}
+.ghost:hover{background:var(--ink);color:var(--bg)}
+.notice{background:var(--card);border-left:5px solid var(--red);padding:12px 14px;margin:16px 0 0;font-size:15px}
+.notice button{background:none;border:0;color:var(--red);font-weight:700;padding:0;cursor:pointer;text-decoration:underline;font-size:15px}
+#msg{padding:40px 0;color:var(--mute);text-align:center}
+.foot{font-size:13px;color:var(--mute);padding:4px 0 40px}
+.foot p{margin:0 0 4px}
+</style>
+<main class="wrap">
+  <section id="tab-book">
+    <p class="notice">第一次上課嗎？請先 <button type="button" data-go="buy">購買堂數</button>，老師確認付款後就能用手機號碼和密碼預約。</p>
+    <div class="bar">
+      <div class="legend">
+        <span><i class="sw-open"></i>可預約</span>
+        <span><i class="sw-pend"></i>待確認</span>
+        <span><i class="sw-full"></i>已滿</span>
+      </div>
+      <button class="ghost" id="reload" type="button">重新整理</button>
+    </div>
+    <div id="msg">載入時段中…</div>
+    <div class="booker" id="booker" hidden>
+      <section class="cal" aria-label="選擇日期">
+        <div class="cal-head">
+          <button class="cal-nav" id="calPrev" type="button" aria-label="上個月">‹</button>
+          <h2 id="calTitle"></h2>
+          <button class="cal-nav" id="calNext" type="button" aria-label="下個月">›</button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </section>
+      <section class="week" id="dayBox" aria-live="polite"></section>
+    </div>
+    <div class="foot">
+      <p>預約送出後會先扣 1 堂，時段顯示「待確認」；老師確認後會用你留的聯絡方式通知你。</p>
+      <p class="r-book"></p>
+      <p class="r-cancel"></p>
+      <p class="r-addr"></p>
+    </div>
+  </section>
+
+  <section id="tab-buy" hidden>
+    <div class="card">
+      <h2 id="buyTitle">購買堂數</h2>
+      <p class="lead" id="buyLead">選好方案、填資料並設定 4 位數密碼。付款後老師對帳開通，之後用「手機＋密碼」預約上課。</p>
+      <form id="buyForm" novalidate>
+        <div class="plans" id="plans"></div>
+        <label for="b-name">姓名 <i>*</i></label>
+        <input id="b-name" autocomplete="name" maxlength="60">
+        <label for="b-phone">手機號碼 <i>*</i></label>
+        <input id="b-phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="12" placeholder="預約時用來登入">
+        <label for="b-pin">設定 4 位數密碼 <i>*</i></label>
+        <input id="b-pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="預約時要輸入，請記好">
+        <p class="hint">之前買過的話，請輸入原本的密碼。</p>
+        <label for="b-contact">LINE ID</label>
+        <input id="b-contact" maxlength="100" placeholder="方便老師聯絡你">
+        <label for="b-level">程度 <i>*</i></label>
+        <select id="b-level">
+          <option value="">請選擇</option>
+          <option>完全新手</option>
+          <option>有一點基礎</option>
+          <option>學過一段時間</option>
+          <option>進階／專業準備</option>
+        </select>
+        <fieldset>
+          <legend>學唱歌的目標（可複選）</legend>
+          <div class="opts" id="b-goals">
+            <label class="opt"><input type="checkbox" value="興趣">興趣</label>
+            <label class="opt"><input type="checkbox" value="比賽">比賽</label>
+            <label class="opt"><input type="checkbox" value="試鏡／考試">試鏡／考試</label>
+            <label class="opt"><input type="checkbox" value="表演">表演（婚禮、尾牙等）</label>
+            <label class="opt"><input type="checkbox" value="其他">其他</label>
+          </div>
+        </fieldset>
+        <label for="b-source">怎麼知道 Red 的</label>
+        <select id="b-source">
+          <option value="">請選擇</option>
+          <option>Instagram</option>
+          <option>朋友介紹</option>
+          <option>Facebook</option>
+          <option>其他</option>
+        </select>
+        <label for="b-parent">家長聯絡方式</label>
+        <input id="b-parent" maxlength="100" placeholder="未滿 18 歲請填家長的電話或 LINE">
+        <fieldset>
+          <legend>付款方式 <i>*</i></legend>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="b-pay" value="轉帳">銀行轉帳</label>
+            <label class="opt"><input type="radio" name="b-pay" value="LINE Pay">LINE Pay</label>
+          </div>
+        </fieldset>
+        <div id="b-last5Box" hidden>
+          <label for="b-last5">轉帳帳號後五碼</label>
+          <input id="b-last5" inputmode="numeric" maxlength="5" placeholder="可以付款後再用 LINE 告訴老師">
+        </div>
+        <label for="b-note">想問老師或是想讓老師知道的事情</label>
+        <textarea id="b-note" maxlength="500" placeholder="想問老師或是想讓老師知道的事情"></textarea>
+        <div class="rules">
+          <p><b>上課規則</b></p>
+          <p class="r-valid"></p>
+          <p class="r-book"></p>
+          <p class="r-cancel"></p>
+          <p class="r-refund"></p>
+        </div>
+        <label class="agree"><input type="checkbox" id="b-agree"><span>我已了解並同意上課規則</span></label>
+        <p class="err" id="b-err"></p>
+        <button class="primary" id="b-send" type="submit">送出購買</button>
+      </form>
+      <div id="buyDone" hidden>
+        <h2>購買申請已送出</h2>
+        <div class="paybox">
+          <p class="due" id="b-due"></p>
+          <div id="b-detail"></div>
+        </div>
+        <p>老師對帳後會開通堂數並通知你，之後就能到「預約上課」用手機號碼和密碼預約。堂數有效期限到 <b id="b-exp"></b>。</p>
+        <div class="act"><button class="ghost" type="button" data-go="book">去看可預約時段</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-me" hidden>
+    <div class="card">
+      <h2>我的堂數</h2>
+      <form id="meForm" novalidate>
+        <label for="m-phone">手機號碼</label>
+        <input id="m-phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="12">
+        <label for="m-pin">密碼</label>
+        <input id="m-pin" inputmode="numeric" maxlength="4" autocomplete="off">
+        <p class="err" id="m-err"></p>
+        <button class="primary" id="m-send" type="submit">查詢</button>
+      </form>
+      <div id="meOut" hidden>
+        <div class="stat"><b id="m-left"></b><span>剩餘堂數</span></div>
+        <p id="m-exp" class="hint"></p>
+        <p id="m-unpaid" class="hint"></p>
+        <h3>即將上課</h3>
+        <p class="notice" id="m-msg" role="status"></p>
+        <div id="m-list"></div>
+        <p class="hint r-cancel"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<style>
+.card{background:var(--card);border:1.5px solid var(--line);padding:20px;margin:20px 0 40px;max-width:640px}
+.card h2{margin:0;font:700 26px/1.15 Oswald,"Noto Sans TC",sans-serif}
+.card h3{margin:22px 0 8px;font-size:16px}
+.lead{color:var(--mute);margin:6px 0 16px}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:6px}
+.plan{position:relative;display:block;border:1.5px solid var(--line);background:var(--bg);padding:12px 10px;cursor:pointer;margin:0}
+.plan input{position:absolute;opacity:0;pointer-events:none}
+.plan:has(input:checked){border-color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}
+.plan:has(input:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
+.plan b{display:block;font:700 30px/1 Oswald,sans-serif}
+.plan b small{font:500 15px "Noto Sans TC",sans-serif;margin-left:4px}
+.plan em{display:block;font-style:normal;font:500 20px Oswald,sans-serif;color:var(--red);margin-top:8px}
+.plan span{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.rules{border-top:1.5px solid var(--line);margin-top:20px;padding-top:6px;font-size:14px;color:var(--mute)}
+.rules p{margin:6px 0}
+.rules b{color:var(--ink)}
+.stat{display:flex;align-items:baseline;gap:10px;margin-top:18px}
+.stat b{font:700 56px/1 Oswald,sans-serif;color:var(--red)}
+.lesson{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.lesson span{color:var(--mute);font-size:14px;display:block}
+#m-msg:empty{display:none}
+</style>
+
+<style>
+.booker{display:grid;gap:20px;padding:8px 0;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
+.cal{background:var(--card);border:1.5px solid var(--line)}
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-bottom:1.5px solid var(--line)}
+.cal-head h2{margin:0;font:500 20px Oswald,"Noto Sans TC",sans-serif;letter-spacing:.03em}
+.cal-nav{min-width:44px;min-height:44px;background:none;border:1.5px solid var(--ink);cursor:pointer;font-size:22px;line-height:1}
+.cal-nav:hover:not(:disabled){background:var(--ink);color:var(--bg)}
+.cal-nav:disabled{opacity:.25;cursor:default}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:10px}
+.cal-dow{text-align:center;font-size:12px;color:var(--mute);padding:2px 0 4px}
+.cal-day{min-height:54px;border:1.5px solid transparent;background:none;padding:4px 2px;display:grid;align-content:center;justify-items:center;gap:1px;font:500 17px/1.1 Oswald,sans-serif}
+.cal-day span{font:400 11px/1.2 "Noto Sans TC",sans-serif;color:var(--mute);white-space:nowrap}
+.cal-day.blank{color:var(--mute);opacity:.35}
+button.cal-day{cursor:pointer}
+.cal-day.has{border-color:var(--red);background:var(--bg)}
+.cal-day.has span{color:var(--red)}
+.cal-day.none{border-color:var(--line);color:var(--mute)}
+button.cal-day:hover,button.cal-day:focus-visible{outline:none;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.cal-day.sel,.cal-day.sel:hover{background:var(--red);border-color:var(--red);color:var(--red-ink);box-shadow:none}
+.cal-day.sel span{color:var(--red-ink)}
+.day-empty{color:var(--mute);margin:0}
+.week{background:var(--card);border:1.5px solid var(--line)}
+.week h2{margin:0;padding:12px 16px;font:500 18px Oswald,"Noto Sans TC",sans-serif;letter-spacing:.03em;border-bottom:1.5px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+.week h2 small{font:400 13px "Noto Sans TC",sans-serif;color:var(--mute);align-self:center}
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.day{padding:14px 16px 16px}
+.day+.day{border-left:1.5px solid var(--line)}
+@media(max-width:520px){.day+.day{border-left:0;border-top:1.5px solid var(--line)}}
+.day h3{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between}
+.day h3 em{font-style:normal;font-weight:400;color:var(--mute);font-size:13px}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.slot{min-height:52px;border:1.5px solid var(--red);background:var(--card);cursor:pointer;padding:6px 8px;text-align:left;display:grid;line-height:1.25}
+.slot b{font:500 17px Oswald,sans-serif;letter-spacing:.02em}
+.slot span{font-size:12px;color:var(--mute)}
+.slot.open:hover,.slot.open:focus-visible{background:var(--red);color:var(--red-ink)}
+.slot.open:hover span,.slot.open:focus-visible span{color:var(--red-ink)}
+.slot:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.slot.pending{border-color:var(--line);background:repeating-linear-gradient(45deg,var(--pend) 0 6px,var(--card) 6px 12px);cursor:not-allowed}
+.slot.booked{border-color:var(--full);background:var(--full);color:var(--full-ink);cursor:not-allowed}
+.slot.booked span{color:var(--full-ink)}
+.slot.past,.slot.closed,.slot.off{border-color:var(--line);opacity:.45;cursor:not-allowed}
+</style>
+
+<style>
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:end;justify-content:center;z-index:9}
+.mask.on{display:flex}
+@media(min-width:640px){.mask{align-items:center}}
+.panel{background:var(--card);color:var(--ink);width:min(100%,480px);max-height:92vh;overflow:auto;border-top:6px solid var(--red);padding:20px 20px 24px}
+.panel h2{margin:0;font:700 26px/1.1 Oswald,"Noto Sans TC",sans-serif}
+.when{margin:6px 0 10px;color:var(--mute)}
+label{display:block;font-size:14px;font-weight:500;margin:14px 0 6px}
+label i,legend i{font-style:normal;color:var(--red)}
+input,select,textarea{width:100%;font-size:16px;padding:10px 12px;min-height:44px;background:var(--bg);border:1.5px solid var(--line);border-radius:0}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red)}
+textarea{min-height:76px;resize:vertical}
+.act{display:flex;gap:10px;margin-top:20px}
+.primary{width:100%;flex:1;background:var(--red);color:#fff;border:0;min-height:48px;font-weight:700;cursor:pointer;font-size:16px;margin-top:16px}
+.act .primary{margin-top:0}
+.primary:disabled{opacity:.6;cursor:wait}
+.err{color:var(--red);font-size:14px;min-height:1.2em;margin:12px 0 0}
+.err button{background:none;border:0;color:var(--red);font-weight:700;padding:0;text-decoration:underline;cursor:pointer;font-size:14px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{font-size:14px;font-weight:500;margin:14px 0 6px;padding:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{display:flex;align-items:center;gap:8px;margin:0;font-weight:400;font-size:15px;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer}
+.opt:has(input:checked){border-color:var(--red)}
+.opt input,.agree input{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--red);flex:none}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 0}
+.agree{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:18px;line-height:1.5}
+.agree input{margin-top:2px}
+.paybox{border:1.5px solid var(--red);padding:14px 14px 6px;margin:14px 0}
+.paybox .due{margin:0 0 10px;font-weight:700}
+.payrow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.payrow span{font-size:13px;color:var(--mute);display:block}
+.payrow b{font:500 18px Oswald,"Noto Sans TC",sans-serif;letter-spacing:.03em;overflow-wrap:anywhere}
+.copy{background:none;border:1.5px solid var(--ink);padding:6px 12px;min-height:40px;cursor:pointer;font-size:14px;flex:none}
+</style>
+<div class="mask" id="mask" role="dialog" aria-modal="true" aria-labelledby="ptitle">
+  <div class="panel">
+    <form id="form" novalidate>
+      <h2 id="ptitle">預約這堂課</h2>
+      <p class="when" id="when"></p>
+      <p class="hint">用購買堂數時的手機號碼和密碼登入，送出後扣 1 堂。</p>
+      <label for="phone">手機號碼 <i>*</i></label>
+      <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="12">
+      <label for="pin">密碼 <i>*</i></label>
+      <input id="pin" inputmode="numeric" maxlength="4" autocomplete="off">
+      <fieldset>
+        <legend>上課方式 <i>*</i></legend>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="mode" value="實體">實體</label>
+          <label class="opt"><input type="radio" name="mode" value="線上">線上</label>
+        </div>
+        <p class="hint" id="addrHint" hidden></p>
+      </fieldset>
+      <label for="song">這堂想練的一首歌</label>
+      <input id="song" maxlength="200" placeholder="歌名／歌手，例如：小幸運／田馥甄">
+      <label for="note">想問老師或是想讓老師知道的事情</label>
+      <textarea id="note" maxlength="500" placeholder="想問老師或是想讓老師知道的事情"></textarea>
+      <label class="agree"><input type="checkbox" id="agree"><span>我已了解取消規則：<b class="r-cancel-plain"></b></span></label>
+      <p class="err" id="err"></p>
+      <div class="act">
+        <button class="ghost" type="button" data-close>取消</button>
+        <button class="primary" id="send" type="submit">送出預約</button>
+      </div>
+    </form>
+    <div id="done" hidden>
+      <h2>預約已送出</h2>
+      <p class="when" id="doneWhen"></p>
+      <div class="paybox"><p class="due" id="doneLeft"></p></div>
+      <p id="doneAddr" class="hint"></p>
+      <p>老師確認後，會透過你留的聯絡方式通知你。如果老師無法上課，這堂會退回給你。</p>
+      <div class="act"><button class="primary" type="button" data-close>好的</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* 放在 GitHub Pages 等其他網址時，沒有 google.script.run：改用 fetch 呼叫 Apps Script 的 doPost。
+   不帶 Google 登入狀態，所以不會遇到多帳號「無法開啟這個檔案」的問題。 */
+if (!(window.google && google.script && google.script.run)) {
+  const API = 'https://script.google.com/macros/s/AKfycbwfEpRdt6C0oictzKlHtEokyRoKYeLqBjWtc856ag0yPd9HNQ1cg_1tjiOMsm7MOYtL/exec';
+  const runner = () => {
+    let ok = () => {}, fail = () => {};
+    const api = new Proxy({}, {
+      get(_, name) {
+        if (name === 'withSuccessHandler') return f => { ok = f; return api; };
+        if (name === 'withFailureHandler') return f => { fail = f; return api; };
+        return data => {
+          fetch(API, { method: 'POST', body: JSON.stringify({ fn: name, data: data }), credentials: 'omit', redirect: 'follow' })
+            .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+            .then(r => { if (r && r.error) fail(r); else ok(r); })
+            .catch(fail);
+        };
+      }
+    });
+    return api;
+  };
+  window.google = { script: {} };
+  Object.defineProperty(google.script, 'run', { get: runner });
+}
+</script>
+<script>
+{
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+  const TXT = { open: '可預約', pending: '待確認', booked: '已滿', past: '已過', closed: '已截止', off: '休息' };
+  const money = n => 'NT$' + Number(n).toLocaleString('en-US');
+  const radio = n => { const c = document.querySelector('input[name="' + n + '"]:checked'); return c ? c.value : ''; };
+  const store = {
+    get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  let pick = null, info = null;
+  let byIso = {}, months = [], month = '', selIso = '';
+
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  };
+  const md = iso => { const p = iso.split('-'); return Number(p[1]) + '/' + Number(p[2]); };
+
+  /* ----- 分頁 ----- */
+  function go(tab) {
+    $$('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === tab)));
+    ['book', 'buy', 'me'].forEach(k => { $('#tab-' + k).hidden = k !== tab; });
+    closeForm();
+    if (tab === 'me' && !$('#m-phone').value) $('#m-phone').value = store.get('red-phone');
+    window.scrollTo(0, 0);
+  }
+  $$('.tab').forEach(t => t.addEventListener('click', () => go(t.dataset.tab)));
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-go]');
+    if (b) go(b.dataset.go);
+  });
+
+  /* ----- 公開資訊 ----- */
+  function showInfo(i) {
+    if (!i || info) return;
+    info = i;
+    $$('.r-cancel').forEach(p => { p.textContent = '取消：' + i.rules.cancel; });
+    $$('.r-cancel-plain').forEach(p => { p.textContent = i.rules.cancel; });
+    $$('.r-book').forEach(p => { p.textContent = '預約：' + (i.rules.book || ''); p.hidden = !i.rules.book; });
+    $$('.r-valid').forEach(p => { p.textContent = '期限：' + i.rules.valid; });
+    $$('.r-refund').forEach(p => { p.textContent = '退費：' + i.rules.refund; });
+    $$('.r-addr').forEach(p => { p.textContent = '實體課地點：' + i.address; });
+    $('#addrHint').textContent = '上課地點：' + i.address;
+    const box = $('#plans');
+    box.textContent = '';
+    i.plans.forEach((p, k) => {
+      const lab = el('label', 'plan');
+      const inp = el('input');
+      inp.type = 'radio'; inp.name = 'plan'; inp.value = p.n;
+      if (k === 1 || (i.plans.length === 1)) inp.checked = true;
+      lab.appendChild(inp);
+      const b = el('b', null, String(p.n));
+      b.appendChild(el('small', null, '堂'));
+      lab.appendChild(b);
+      lab.appendChild(el('em', null, money(p.price)));
+      lab.appendChild(el('span', null, p.n > 1 ? '平均每堂 ' + money(Math.round(p.price / p.n)) : '單堂體驗'));
+      box.appendChild(lab);
+    });
+  }
+
+  /* ----- 預約時段 ----- */
+  function load() {
+    $('#msg').hidden = false;
+    $('#msg').textContent = '載入時段中…';
+    google.script.run
+      .withSuccessHandler(render)
+      .withFailureHandler(() => { $('#msg').textContent = '載入失敗，請重新整理頁面。'; })
+      .getSlots();
+  }
+
+  function render(data) {
+    showInfo(data && data.info);
+    const days = (data && data.days) || [];
+    if (!days.length) { $('#msg').textContent = '目前沒有開放的時段。'; $('#booker').hidden = true; return; }
+    $('#msg').hidden = true;
+    $('#booker').hidden = false;
+    byIso = {};
+    days.forEach(d => { byIso[d.iso] = d; });
+    months = Array.from(new Set(days.map(d => d.iso.slice(0, 7))));
+    if (!byIso[selIso]) selIso = (days.find(d => openCount(d) > 0) || days[0]).iso;
+    if (months.indexOf(month) < 0) month = selIso.slice(0, 7);
+    drawCal();
+    drawDay();
+  }
+
+  const openCount = d => d.slots.filter(s => s.status === 'open').length;
+  const dayState = d => {
+    if (d.off) return '休息';
+    if (d.slots.every(s => s.status === 'past' || s.status === 'closed')) return '截止';
+    if (d.slots.every(s => s.status === 'off' || s.status === 'past' || s.status === 'closed')) return '休息';
+    return '已滿';
+  };
+
+  function drawCal() {
+    const k = months.indexOf(month);
+    const ym = month.split('-').map(Number);
+    $('#calTitle').textContent = ym[0] + ' 年 ' + ym[1] + ' 月';
+    $('#calPrev').disabled = k <= 0;
+    $('#calNext').disabled = k >= months.length - 1;
+    const grid = $('#calGrid');
+    grid.textContent = '';
+    ['一', '二', '三', '四', '五', '六', '日'].forEach(t => grid.appendChild(el('div', 'cal-dow', t)));
+    const lead = (new Date(Date.UTC(ym[0], ym[1] - 1, 1)).getUTCDay() + 6) % 7;
+    for (let i = 0; i < lead; i++) grid.appendChild(el('div', 'cal-day blank'));
+    const last = new Date(Date.UTC(ym[0], ym[1], 0)).getUTCDate();
+    for (let day = 1; day <= last; day++) {
+      const iso = month + '-' + ('0' + day).slice(-2);
+      const d = byIso[iso];
+      if (!d) { grid.appendChild(el('div', 'cal-day blank', String(day))); continue; }
+      const n = openCount(d);
+      const note = n ? '剩 ' + n : dayState(d);
+      const b = el('button', 'cal-day ' + (n ? 'has' : 'none') + (iso === selIso ? ' sel' : ''), String(day));
+      b.type = 'button';
+      b.appendChild(el('span', null, note));
+      b.setAttribute('aria-label', md(iso) + ' ' + (n ? n + ' 個可約' : note));
+      b.setAttribute('aria-pressed', String(iso === selIso));
+      b.addEventListener('click', () => {
+        selIso = iso;
+        drawCal();
+        drawDay();
+        if (window.innerWidth < 720) $('#dayBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      grid.appendChild(b);
+    }
+  }
+
+  $('#calPrev').addEventListener('click', () => { month = months[Math.max(0, months.indexOf(month) - 1)]; drawCal(); });
+  $('#calNext').addEventListener('click', () => { month = months[Math.min(months.length - 1, months.indexOf(month) + 1)]; drawCal(); });
+
+  function drawDay() {
+    const d = byIso[selIso];
+    const box = $('#dayBox');
+    box.textContent = '';
+    const n = openCount(d);
+    const h = el('h2', null, (d.dow === 6 ? '星期六 ' : '星期日 ') + md(d.iso));
+    h.appendChild(el('small', null, n ? n + ' 個可約' : dayState(d)));
+    box.appendChild(h);
+    const col = el('div', 'day');
+    if (d.off) {
+      col.appendChild(el('p', 'day-empty', '這天老師休息，請選其他日期。'));
+    } else {
+      const list = el('div', 'slots');
+      d.slots.forEach(s => {
+        const b = el('button', 'slot ' + s.status);
+        b.type = 'button';
+        b.appendChild(el('b', null, s.time.split('-')[0]));
+        b.appendChild(el('span', null, TXT[s.status] || ''));
+        if (s.status === 'open') b.addEventListener('click', () => openForm(d, s));
+        else { b.disabled = true; b.setAttribute('aria-label', s.time + ' ' + TXT[s.status]); }
+        list.appendChild(b);
+      });
+      col.appendChild(list);
+    }
+    box.appendChild(col);
+  }
+
+  function openForm(d, s) {
+    pick = { date: d.date, time: s.time };
+    const label = d.date + ' ' + s.time.replace('-', ' – ');
+    $('#when').textContent = label;
+    $('#doneWhen').textContent = label;
+    $('#err').textContent = '';
+    $('#form').hidden = false;
+    $('#done').hidden = true;
+    $('#send').disabled = false;
+    $('#send').textContent = '送出預約';
+    if (!$('#phone').value) $('#phone').value = store.get('red-phone');
+    $('#mask').classList.add('on');
+    setTimeout(() => ($('#phone').value ? $('#pin') : $('#phone')).focus(), 50);
+  }
+
+  function closeForm() { $('#mask').classList.remove('on'); pick = null; }
+
+  function showErr(box, r, fallback) {
+    box.textContent = (r && r.msg) || fallback;
+    if (r && (r.code === 'nocredit' || r.code === 'nobuy')) {
+      box.appendChild(document.createTextNode(' '));
+      const b = el('button', null, '去購買堂數');
+      b.type = 'button'; b.dataset.go = 'buy';
+      box.appendChild(b);
+    }
+  }
+
+  $$('input[name="mode"]').forEach(r => r.addEventListener('change', () => {
+    $('#addrHint').hidden = radio('mode') !== '實體';
+  }));
+
+  $('#form').addEventListener('submit', e => {
+    e.preventDefault();
+    if (!pick) return;
+    const f = {
+      date: pick.date, time: pick.time,
+      phone: $('#phone').value.trim(), pin: $('#pin').value.trim(),
+      mode: radio('mode'), song: $('#song').value.trim(), note: $('#note').value.trim(),
+      agree: $('#agree').checked
+    };
+    if (!f.phone || !f.pin || !f.mode) { $('#err').textContent = '請填寫所有標示 * 的欄位。'; return; }
+    if (!f.agree) { $('#err').textContent = '請先勾選同意取消規則。'; return; }
+    $('#send').disabled = true;
+    $('#send').textContent = '送出中…';
+    google.script.run
+      .withSuccessHandler(r => {
+        if (r && r.ok) {
+          store.set('red-phone', f.phone);
+          $('#doneLeft').textContent = '已扣 1 堂，目前剩 ' + r.left + ' 堂';
+          $('#doneAddr').textContent = r.address ? '上課地點：' + r.address : '線上課的連結，老師確認後會傳給你。';
+          $('#form').hidden = true;
+          $('#done').hidden = false;
+          $('#pin').value = ''; $('#song').value = ''; $('#note').value = ''; $('#agree').checked = false;
+          load();
+        } else {
+          showErr($('#err'), r, '送出失敗，請再試一次。');
+          $('#send').disabled = false;
+          $('#send').textContent = '送出預約';
+        }
+      })
+      .withFailureHandler(() => {
+        $('#err').textContent = '連線失敗，請再試一次。';
+        $('#send').disabled = false;
+        $('#send').textContent = '送出預約';
+      })
+      .book(f);
+  });
+
+  /* ----- 付款資訊 ----- */
+  function payRow(label, value) {
+    const row = el('div', 'payrow');
+    const left = el('div');
+    left.appendChild(el('span', null, label));
+    left.appendChild(el('b', null, value));
+    row.appendChild(left);
+    const btn = el('button', 'copy', '複製');
+    btn.type = 'button';
+    btn.addEventListener('click', () => {
+      try {
+        navigator.clipboard.writeText(value).then(
+          () => { btn.textContent = '已複製'; },
+          () => { btn.textContent = '請手動複製'; });
+      } catch (e) { btn.textContent = '請手動複製'; }
+    });
+    row.appendChild(btn);
+    return row;
+  }
+
+  /* ----- 購買堂數 ----- */
+  $$('input[name="b-pay"]').forEach(r => r.addEventListener('change', () => {
+    $('#b-last5Box').hidden = radio('b-pay') !== '轉帳';
+  }));
+
+  $('#buyForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = {
+      plan: radio('plan'), name: $('#b-name').value.trim(), phone: $('#b-phone').value.trim(),
+      pin: $('#b-pin').value.trim(), contact: $('#b-contact').value.trim(), level: $('#b-level').value,
+      goals: $$('#b-goals input:checked').map(c => c.value), source: $('#b-source').value,
+      parent: $('#b-parent').value.trim(), pay: radio('b-pay'), last5: $('#b-last5').value.trim(),
+      note: $('#b-note').value.trim(), agree: $('#b-agree').checked
+    };
+    if (!f.plan) { $('#b-err').textContent = '請選擇堂數方案。'; return; }
+    if (!f.name || !f.phone || !f.pin || !f.level || !f.pay) { $('#b-err').textContent = '請填寫所有標示 * 的欄位。'; return; }
+    if (!/^\d{4}$/.test(f.pin)) { $('#b-err').textContent = '密碼請設定 4 位數字。'; return; }
+    if (!f.agree) { $('#b-err').textContent = '請先勾選同意上課規則。'; return; }
+    $('#b-err').textContent = '';
+    $('#b-send').disabled = true;
+    $('#b-send').textContent = '送出中…';
+    google.script.run
+      .withSuccessHandler(r => {
+        $('#b-send').disabled = false;
+        $('#b-send').textContent = '送出購買';
+        if (!(r && r.ok)) { $('#b-err').textContent = (r && r.msg) || '送出失敗，請再試一次。'; return; }
+        store.set('red-phone', f.phone);
+        const p = r.pay;
+        $('#b-due').textContent = p.n + ' 堂，請於 ' + p.hours + ' 小時內付款 ' + money(p.amount);
+        const box = $('#b-detail');
+        box.textContent = '';
+        if (p.method === '轉帳') {
+          box.appendChild(payRow('銀行', p.bank.code + ' ' + p.bank.name));
+          box.appendChild(payRow('帳號', p.bank.account));
+        } else {
+          box.appendChild(payRow('LINE Pay ID', p.linePay));
+        }
+        $('#b-exp').textContent = p.exp;
+        $('#buyForm').hidden = true;
+        $('#buyLead').hidden = true;
+        $('#buyTitle').hidden = true;
+        $('#buyDone').hidden = false;
+        window.scrollTo(0, 0);
+      })
+      .withFailureHandler(() => {
+        $('#b-err').textContent = '連線失敗，請再試一次。';
+        $('#b-send').disabled = false;
+        $('#b-send').textContent = '送出購買';
+      })
+      .buy(f);
+  });
+
+  /* ----- 我的堂數 ----- */
+  function showMe(r, cred) {
+    $('#m-left').textContent = r.left;
+    $('#m-exp').textContent = r.exp ? (r.name + '，最近一批堂數的期限到 ' + r.exp + '。') : r.name + '，目前沒有可用的堂數。';
+    $('#m-unpaid').textContent = r.unpaid ? '有 ' + r.unpaid + ' 筆購買還在等老師確認付款。' : '';
+    const list = $('#m-list');
+    list.textContent = '';
+    if (!r.upcoming.length) list.appendChild(el('p', 'hint', '目前沒有預約。'));
+    r.upcoming.forEach(u => {
+      const row = el('div', 'lesson');
+      const left = el('div');
+      left.appendChild(el('b', null, u.date + ' ' + u.time.split('-')[0]));
+      left.appendChild(el('span', null, u.status));
+      row.appendChild(left);
+      const btn = el('button', 'copy', '取消');
+      btn.type = 'button';
+      btn.setAttribute('aria-label', '取消 ' + u.date + ' ' + u.time.split('-')[0] + ' 這堂');
+      btn.addEventListener('click', () => cancelLesson(u, cred, btn, false));
+      row.appendChild(btn);
+      list.appendChild(row);
+    });
+    $('#meOut').hidden = false;
+  }
+
+  function cancelLesson(u, cred, btn, late) {
+    const label = u.date + ' ' + u.time.split('-')[0];
+    if (!late && !window.confirm('確定要取消 ' + label + ' 這堂課嗎？')) return;
+    btn.disabled = true;
+    btn.textContent = '取消中…';
+    const reset = () => { btn.disabled = false; btn.textContent = '取消'; };
+    google.script.run
+      .withSuccessHandler(r => {
+        if (r && r.code === 'late') {
+          reset();
+          if (window.confirm(r.msg)) cancelLesson(u, cred, btn, true);
+          return;
+        }
+        if (!(r && r.ok)) { reset(); $('#m-msg').textContent = (r && r.msg) || '取消失敗，請再試一次。'; return; }
+        $('#m-msg').textContent = label + ' 已取消，' + (r.refunded ? '堂數已退回' : '這堂照扣') + '，目前剩 ' + r.left + ' 堂。';
+        google.script.run.withSuccessHandler(m => { if (m && m.ok) showMe(m, cred); }).myAccount(cred);
+        load();
+      })
+      .withFailureHandler(() => { reset(); $('#m-msg').textContent = '連線失敗，請再試一次。'; })
+      .cancel({ phone: cred.phone, pin: cred.pin, date: u.date, time: u.time, late: late });
+  }
+
+  $('#m-phone').value = store.get('red-phone');
+  $('#meForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = { phone: $('#m-phone').value.trim(), pin: $('#m-pin').value.trim() };
+    if (!f.phone || !f.pin) { $('#m-err').textContent = '請輸入手機號碼和密碼。'; return; }
+    $('#m-err').textContent = '';
+    $('#m-send').disabled = true;
+    $('#m-send').textContent = '查詢中…';
+    google.script.run
+      .withSuccessHandler(r => {
+        $('#m-send').disabled = false;
+        $('#m-send').textContent = '查詢';
+        if (!(r && r.ok)) { $('#meOut').hidden = true; showErr($('#m-err'), r, '查詢失敗，請再試一次。'); return; }
+        store.set('red-phone', f.phone);
+        $('#m-msg').textContent = '';
+        showMe(r, f);
+      })
+      .withFailureHandler(() => {
+        $('#m-err').textContent = '連線失敗，請再試一次。';
+        $('#m-send').disabled = false;
+        $('#m-send').textContent = '查詢';
+      })
+      .myAccount(f);
+  });
+
+  /* ----- 其他 ----- */
+  $$('[data-close]').forEach(b => b.addEventListener('click', closeForm));
+  $('#mask').addEventListener('click', e => { if (e.target === e.currentTarget) closeForm(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeForm(); });
+  $('#reload').addEventListener('click', load);
+
+  load();
+}
+</script>
+</body>
+</html>
