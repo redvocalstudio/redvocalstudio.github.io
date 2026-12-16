@@ -7,7 +7,7 @@
 <title>Red 歌唱課預約</title>
 <meta name="description" content="Red 歌唱課｜一對一・每堂 60 分鐘・線上購買堂數與預約上課">
 <meta property="og:title" content="Red 歌唱課預約">
-<meta property="og:description" content="一對一歌唱課，週六 11:00–20:00、週日 11:00–18:00，線上購買堂數與預約。">
+<meta property="og:description" content="一對一歌唱課，週六 11:00–18:00，線上購買堂數與預約。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -53,8 +53,7 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
       <p class="sub">歌唱課 ・ 一對一 ・ 每堂 60 分鐘 ・ <span style="white-space:nowrap">先購買堂數，再預約上課</span></p>
     </div>
     <div class="hours">
-      <div><b>SAT</b>週六 11:00 – 20:00</div>
-      <div><b>SUN</b>週日 11:00 – 18:00</div>
+      <div><b>SAT</b>週六 11:00 – 18:00</div>
       <div><b>MAP</b><a class="addr-link" href="https://www.google.com/maps/search/?api=1&amp;query=%E8%87%BA%E5%8C%97%E5%B8%82%E4%B8%AD%E5%B1%B1%E5%8D%80%E9%9B%86%E8%8B%B1%E9%87%8C%E5%A4%A9%E7%A5%A5%E8%B7%AF6%E8%99%9FB1" target="_blank" rel="noopener"><span class="addr-text">臺北市中山區集英里天祥路6號B1</span></a></div>
       <div><b>LINE</b><a class="line-link hd-line" href="https://line.me/R/ti/p/@624laiaf" target="_blank" rel="noopener"><span class="line-id">@624laiaf</span></a></div>
     </div>
@@ -186,6 +185,11 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
       </form>
       <div id="buyDone" hidden>
         <h2>購買申請已送出</h2>
+        <div class="credbox">
+          <p class="due">🔑 請記下你的登入資料</p>
+          <div id="b-cred"></div>
+          <p class="hint">預約上課、查堂數都要用到，建議截圖保存。</p>
+        </div>
         <div class="paybox">
           <p class="due" id="b-due"></p>
           <div id="b-detail"></div>
@@ -200,7 +204,10 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
             <a class="line-btn line-link" href="https://line.me/R/ti/p/@624laiaf" target="_blank" rel="noopener">加入好友</a>
           </div>
         </div>
-        <div class="act"><button class="ghost" type="button" data-go="book">去看可預約時段</button></div>
+        <div class="act">
+          <button class="ghost" type="button" id="b-again">再次購買</button>
+          <button class="ghost" type="button" data-go="book">去看可預約時段</button>
+        </div>
       </div>
     </div>
   </section>
@@ -283,6 +290,11 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
 #b-cpMsg:empty{display:none}
 #b-cpMsg.cp-ok{color:var(--ink);font-weight:700}
 #b-cpMsg.cp-bad{color:var(--red)}
+.credbox{border:1.5px solid var(--ink);padding:14px 14px 10px;margin:14px 0}
+.credbox .due{margin:0 0 6px;font-weight:700}
+.credbox .hint{margin:8px 0 0}
+#buyDone .act{flex-wrap:wrap}
+#buyDone .act .ghost{flex:1}
 .site-foot{font-size:13px;color:var(--mute);padding-bottom:32px}
 .site-foot a{color:var(--red);font-weight:700}
 </style>
@@ -693,7 +705,7 @@ if (!(window.google && google.script && google.script.run)) {
 
   /* 銀行、帳號（可複製）＋轉帳 QR Code */
   function bankRows(box, bank) {
-    box.appendChild(payRow('銀行', bank.code + ' ' + bank.name));
+    box.appendChild(payRow('銀行代碼', bank.code));
     box.appendChild(payRow('帳號', bank.account));
     if (!bank.qr) return;
     const q = el('div', 'payqr');
@@ -703,6 +715,19 @@ if (!(window.google && google.script && google.script.run)) {
     q.appendChild(el('p', 'hint', '用銀行 App 掃描轉帳。用手機看這頁的話，可以長按圖片存到相簿，再用銀行 App 讀取圖片。'));
     box.appendChild(q);
   }
+
+  /* ----- 再次購買：回到表單，保留姓名和帳號 ----- */
+  $('#b-again').addEventListener('click', () => {
+    ['#b-pin', '#b-coupon', '#b-last5', '#b-note'].forEach(k => { $(k).value = ''; });
+    $('#b-agree').checked = false;
+    $('#b-cpMsg').textContent = '';
+    $('#b-err').textContent = '';
+    $('#buyDone').hidden = true;
+    $('#buyForm').hidden = false;
+    $('#buyLead').hidden = false;
+    $('#buyTitle').hidden = false;
+    window.scrollTo(0, 0);
+  });
 
   /* ----- 優惠碼 ----- */
   function applyCoupon() {
@@ -759,6 +784,10 @@ if (!(window.google && google.script && google.script.run)) {
         box.textContent = '';
         bankRows(box, p.bank);
         $('#b-exp').textContent = p.exp;
+        const cred = $('#b-cred');
+        cred.textContent = '';
+        cred.appendChild(payRow(/^[\d\s\-()+]+$/.test(f.phone) ? '手機' : '帳號', f.phone));
+        cred.appendChild(payRow('密碼', f.pin));
         $('#buyForm').hidden = true;
         $('#buyLead').hidden = true;
         $('#buyTitle').hidden = true;
