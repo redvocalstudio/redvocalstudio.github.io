@@ -102,7 +102,7 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
       <section class="week" id="dayBox" aria-live="polite"></section>
     </div>
     <div class="foot">
-      <p>預約送出後會先扣 1 堂，時段顯示「待確認」；老師確認後會用你留的聯絡方式通知你。</p>
+      <p>預約送出後會先扣 1 堂，時段顯示「待確認」；老師確認後可以到「我的堂數」查看。綁定 LINE 的話，上課前一天會提醒你。</p>
       <p class="r-book"></p>
       <p class="r-cancel"></p>
       <p class="r-addr"></p>
@@ -122,8 +122,6 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
         <label for="b-pin">設定 4 位數密碼 <i>*</i></label>
         <input id="b-pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="預約時要輸入，請記好">
         <p class="hint">之前買過的話，請輸入原本的密碼。</p>
-        <label for="b-contact">LINE ID</label>
-        <input id="b-contact" maxlength="100" placeholder="方便老師聯絡你">
         <label for="b-level">程度 <i>*</i></label>
         <select id="b-level">
           <option value="">請選擇</option>
@@ -152,17 +150,9 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
         </select>
         <label for="b-parent">家長聯絡方式</label>
         <input id="b-parent" maxlength="100" placeholder="未滿 18 歲請填家長的電話或 LINE">
-        <fieldset>
-          <legend>付款方式 <i>*</i></legend>
-          <div class="opts">
-            <label class="opt"><input type="radio" name="b-pay" value="轉帳">銀行轉帳</label>
-            <label class="opt"><input type="radio" name="b-pay" value="LINE Pay">LINE Pay</label>
-          </div>
-        </fieldset>
-        <div id="b-last5Box" hidden>
-          <label for="b-last5">轉帳帳號後五碼</label>
-          <input id="b-last5" inputmode="numeric" maxlength="5" placeholder="可以付款後再用 LINE 告訴老師">
-        </div>
+        <p class="hint">付款方式：銀行轉帳（送出後會顯示轉帳帳號）</p>
+        <label for="b-last5">轉帳帳號後五碼</label>
+        <input id="b-last5" inputmode="numeric" maxlength="5" placeholder="還沒轉帳可以先空著，轉帳後再傳 LINE 告訴老師">
         <label for="b-note">想問老師或是想讓老師知道的事情</label>
         <textarea id="b-note" maxlength="500" placeholder="想問老師或是想讓老師知道的事情"></textarea>
         <div class="rules">
@@ -182,7 +172,15 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
           <p class="due" id="b-due"></p>
           <div id="b-detail"></div>
         </div>
-        <p>老師對帳後會開通堂數並通知你，之後就能到「預約上課」用手機號碼和密碼預約。堂數有效期限到 <b id="b-exp"></b>。</p>
+        <p>老師對帳後會開通堂數，開通狀態可以到「我的堂數」查看，開通後就能到「預約上課」用手機號碼和密碼預約。堂數有效期限到 <b id="b-exp"></b>。</p>
+        <div class="linebox">
+          <img class="line-qr" src="https://qr-official.line.me/gs/M_624laiaf_GW.png" alt="LINE 官方帳號 QR Code" width="120" height="120">
+          <div>
+            <p><b>加入 LINE 官方帳號 <span class="line-id">@624laiaf</span></b></p>
+            <p class="hint">轉帳後可以傳後五碼給老師；之後到「我的堂數」綁定 LINE，上課前一天會提醒你。</p>
+            <a class="line-btn line-link" href="https://line.me/R/ti/p/@624laiaf" target="_blank" rel="noopener">加入好友</a>
+          </div>
+        </div>
         <div class="act"><button class="ghost" type="button" data-go="book">去看可預約時段</button></div>
       </div>
     </div>
@@ -200,17 +198,22 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
         <button class="primary" id="m-send" type="submit">查詢</button>
       </form>
       <div id="meOut" hidden>
+        <div class="news" id="m-news" hidden></div>
         <div class="stat"><b id="m-left"></b><span>剩餘堂數</span></div>
         <p id="m-exp" class="hint"></p>
         <p id="m-unpaid" class="hint"></p>
-        <h3>即將上課</h3>
+        <div id="m-line"></div>
+        <h3>我的課</h3>
         <p class="notice" id="m-msg" role="status"></p>
         <div id="m-list"></div>
         <p class="hint r-cancel"></p>
+        <h3>購買紀錄</h3>
+        <div id="m-buys"></div>
       </div>
     </div>
   </section>
 </main>
+<footer class="site-foot wrap">有問題歡迎傳訊息到 LINE 官方帳號 <a class="line-link" href="https://line.me/R/ti/p/@624laiaf" target="_blank" rel="noopener"><span class="line-id">@624laiaf</span></a></footer>
 
 <style>
 .card{background:var(--card);border:1.5px solid var(--line);padding:20px;margin:20px 0 40px;max-width:640px}
@@ -234,6 +237,26 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
 .lesson{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .lesson span{color:var(--mute);font-size:14px;display:block}
 #m-msg:empty{display:none}
+.lesson.dim b{color:var(--mute);font-weight:500}
+.lesson .ok{color:var(--ink)}
+.news{border:1.5px solid var(--red);background:var(--bg);padding:12px 14px;margin-top:18px}
+.news h3{margin:0 0 6px;font-size:15px}
+.news p{margin:4px 0;font-size:15px}
+.linebox{display:flex;gap:14px;align-items:center;border:1.5px solid var(--line);background:var(--bg);padding:14px;margin:18px 0 0}
+.linebox p{margin:0 0 6px}
+.linebox .hint{margin:0 0 10px}
+.line-qr{width:120px;height:120px;flex:none;background:#fff}
+@media(max-width:520px){.line-qr{display:none}}
+.line-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;background:#06c755;color:#fff;font-weight:700;text-decoration:none}
+.bindcode{display:flex;align-items:center;gap:10px;margin:6px 0 4px}
+.bindcode b{font:700 30px/1 Oswald,sans-serif;letter-spacing:.12em;color:var(--red)}
+.linebox ol{margin:0 0 8px;padding-left:20px;font-size:14px}
+.linebox li{margin:4px 0}
+.buy{padding:10px 0;border-top:1px solid var(--line)}
+.buy>span{color:var(--mute);font-size:14px;display:block}
+.buy .paybox{margin:8px 0 0}
+.site-foot{font-size:13px;color:var(--mute);padding-bottom:32px}
+.site-foot a{color:var(--red);font-weight:700}
 </style>
 
 <style>
@@ -347,7 +370,7 @@ legend{font-size:14px;font-weight:500;margin:14px 0 6px;padding:0}
       <p class="when" id="doneWhen"></p>
       <div class="paybox"><p class="due" id="doneLeft"></p></div>
       <p id="doneAddr" class="hint"></p>
-      <p>老師確認後，會透過你留的聯絡方式通知你。如果老師無法上課，這堂會退回給你。</p>
+      <p>老師確認後可以到「我的堂數」查看；如果老師無法上課，這堂會退回給你。在「我的堂數」綁定 LINE，上課前一天會提醒你。</p>
       <div class="act"><button class="primary" type="button" data-close>好的</button></div>
     </div>
   </div>
@@ -425,6 +448,11 @@ if (!(window.google && google.script && google.script.run)) {
     $$('.r-refund').forEach(p => { p.textContent = '退費：' + i.rules.refund; });
     $$('.r-addr').forEach(p => { p.textContent = '實體課地點：' + i.address; });
     $('#addrHint').textContent = '上課地點：' + i.address;
+    if (i.line) {
+      $$('.line-link').forEach(a => { a.href = i.line.url; });
+      $$('.line-id').forEach(s => { s.textContent = i.line.id; });
+      $$('.line-qr').forEach(q => { q.src = i.line.qr; });
+    }
     const box = $('#plans');
     box.textContent = '';
     i.plans.forEach((p, k) => {
@@ -627,21 +655,17 @@ if (!(window.google && google.script && google.script.run)) {
   }
 
   /* ----- 購買堂數 ----- */
-  $$('input[name="b-pay"]').forEach(r => r.addEventListener('change', () => {
-    $('#b-last5Box').hidden = radio('b-pay') !== '轉帳';
-  }));
-
   $('#buyForm').addEventListener('submit', e => {
     e.preventDefault();
     const f = {
       plan: radio('plan'), name: $('#b-name').value.trim(), phone: $('#b-phone').value.trim(),
-      pin: $('#b-pin').value.trim(), contact: $('#b-contact').value.trim(), level: $('#b-level').value,
+      pin: $('#b-pin').value.trim(), level: $('#b-level').value,
       goals: $$('#b-goals input:checked').map(c => c.value), source: $('#b-source').value,
-      parent: $('#b-parent').value.trim(), pay: radio('b-pay'), last5: $('#b-last5').value.trim(),
+      parent: $('#b-parent').value.trim(), last5: $('#b-last5').value.trim(),
       note: $('#b-note').value.trim(), agree: $('#b-agree').checked
     };
     if (!f.plan) { $('#b-err').textContent = '請選擇堂數方案。'; return; }
-    if (!f.name || !f.phone || !f.pin || !f.level || !f.pay) { $('#b-err').textContent = '請填寫所有標示 * 的欄位。'; return; }
+    if (!f.name || !f.phone || !f.pin || !f.level) { $('#b-err').textContent = '請填寫所有標示 * 的欄位。'; return; }
     if (!/^\d{4}$/.test(f.pin)) { $('#b-err').textContent = '密碼請設定 4 位數字。'; return; }
     if (!f.agree) { $('#b-err').textContent = '請先勾選同意上課規則。'; return; }
     $('#b-err').textContent = '';
@@ -657,12 +681,8 @@ if (!(window.google && google.script && google.script.run)) {
         $('#b-due').textContent = p.n + ' 堂，請於 ' + p.hours + ' 小時內付款 ' + money(p.amount);
         const box = $('#b-detail');
         box.textContent = '';
-        if (p.method === '轉帳') {
-          box.appendChild(payRow('銀行', p.bank.code + ' ' + p.bank.name));
-          box.appendChild(payRow('帳號', p.bank.account));
-        } else {
-          box.appendChild(payRow('LINE Pay ID', p.linePay));
-        }
+        box.appendChild(payRow('銀行', p.bank.code + ' ' + p.bank.name));
+        box.appendChild(payRow('帳號', p.bank.account));
         $('#b-exp').textContent = p.exp;
         $('#buyForm').hidden = true;
         $('#buyLead').hidden = true;
@@ -679,26 +699,139 @@ if (!(window.google && google.script && google.script.run)) {
   });
 
   /* ----- 我的堂數 ----- */
+  /* 上次看到的狀態存在這台裝置，用來找出「新消息」 */
+  const seenKey = phone => 'red-seen-' + phone;
+  const getSeen = phone => { try { return JSON.parse(store.get(seenKey(phone)) || 'null'); } catch (e) { return null; } };
+  const setSeen = (phone, m) => store.set(seenKey(phone), JSON.stringify(m));
+  const ACTIVE = { '待確認': 1, '確認': 1 };
+  const LESSON_TXT = {
+    '待確認': '待老師確認',
+    '確認': '✅ 老師已確認',
+    '拒絕': '老師這堂無法上課，堂數已退回',
+    '取消-退堂': '已取消，堂數已退回',
+    '取消-扣堂': '已取消（上課前 24 小時內，這堂照扣）'
+  };
+  const lessonWhen = u => u.date + ' ' + u.time.split('-')[0];
+
+  function showNews(r, phone) {
+    const prev = getSeen(phone) || {};
+    const cur = {}, news = [];
+    r.buys.forEach(b => {
+      const k = 'B|' + b.id;
+      cur[k] = b.status;
+      if (prev[k] === b.status || b.status === 'unpaid') return;
+      if (b.status === 'paid') news.push('✅ ' + b.time + ' 購買的 ' + b.n + ' 堂已開通' + (b.exp ? '，期限到 ' + b.exp : '') + '，可以預約上課了！');
+      if (b.status === 'refunded') news.push(b.time + ' 購買的 ' + b.n + ' 堂已辦理退費。');
+    });
+    r.lessons.forEach(u => {
+      const k = 'L|' + u.date + '|' + u.time;
+      cur[k] = u.status;
+      if (prev[k] === u.status || u.status === '待確認') return;
+      if (u.status === '確認') news.push('✅ ' + lessonWhen(u) + ' 的課老師已確認' + (u.mode === '實體' && info ? '，上課地點：' + info.address : '') + '。');
+      else news.push(lessonWhen(u) + '：' + (LESSON_TXT[u.status] || u.status) + '。');
+    });
+    setSeen(phone, cur);
+    const box = $('#m-news');
+    box.textContent = '';
+    box.hidden = !news.length;
+    if (!news.length) return;
+    box.appendChild(el('h3', null, '🔔 新消息'));
+    news.forEach(t => box.appendChild(el('p', null, t)));
+  }
+
+  function showLine(line, cred) {
+    const box = $('#m-line');
+    box.textContent = '';
+    if (!line) return;
+    const wrap = el('div', 'linebox');
+    if (line.bound) {
+      wrap.appendChild(el('p', null, '✅ 已綁定 LINE，上課前一天會用 LINE 提醒你。'));
+      box.appendChild(wrap);
+      return;
+    }
+    const qr = el('img', 'line-qr');
+    qr.src = line.qr; qr.alt = 'LINE 官方帳號 QR Code'; qr.width = 120; qr.height = 120;
+    wrap.appendChild(qr);
+    const right = el('div');
+    right.appendChild(el('p', null, '綁定 LINE，上課前一天提醒你'));
+    const ol = el('ol');
+    const li1 = el('li', null, '加入官方帳號 ' + line.id + ' ');
+    const a = el('a', null, '加入好友');
+    a.href = line.url; a.target = '_blank'; a.rel = 'noopener'; a.className = 'line-btn';
+    ol.appendChild(li1);
+    ol.appendChild(el('li', null, '把下面這組綁定碼傳給官方帳號（30 分鐘內有效）'));
+    ol.appendChild(el('li', null, '收到「綁定成功」就完成了'));
+    right.appendChild(ol);
+    right.appendChild(a);
+    const code = el('div', 'bindcode');
+    code.appendChild(el('b', null, line.code));
+    const cp = el('button', 'copy', '複製');
+    cp.type = 'button';
+    cp.addEventListener('click', () => {
+      try { navigator.clipboard.writeText(line.code).then(() => { cp.textContent = '已複製'; }, () => { cp.textContent = '請手動複製'; }); }
+      catch (e) { cp.textContent = '請手動複製'; }
+    });
+    code.appendChild(cp);
+    right.appendChild(code);
+    const again = el('button', 'ghost', '綁定好了，重新查詢');
+    again.type = 'button';
+    again.addEventListener('click', () => {
+      again.disabled = true;
+      google.script.run.withSuccessHandler(m => { if (m && m.ok) showMe(m, cred); else again.disabled = false; })
+        .withFailureHandler(() => { again.disabled = false; }).myAccount(cred);
+    });
+    right.appendChild(again);
+    wrap.appendChild(right);
+    box.appendChild(wrap);
+  }
+
+  function showBuys(buys) {
+    const box = $('#m-buys');
+    box.textContent = '';
+    if (!buys.length) box.appendChild(el('p', 'hint', '沒有購買紀錄。'));
+    buys.forEach(b => {
+      const row = el('div', 'buy');
+      row.appendChild(el('b', null, b.time + '　' + b.n + ' 堂 ' + money(b.amount)));
+      const st = b.status === 'paid' ? '✅ 已開通' + (b.exp ? '，期限到 ' + b.exp : '')
+        : b.status === 'refunded' ? '已退費' : '付款確認中（老師對帳後開通）';
+      row.appendChild(el('span', null, st));
+      if (b.pay) {
+        const pb = el('div', 'paybox');
+        pb.appendChild(el('p', 'due', (b.pay.due ? '請於 ' + b.pay.due + ' 前' : '請') + '轉帳 ' + money(b.amount)));
+        pb.appendChild(payRow('銀行', b.pay.bank.code + ' ' + b.pay.bank.name));
+        pb.appendChild(payRow('帳號', b.pay.bank.account));
+        row.appendChild(pb);
+      }
+      box.appendChild(row);
+    });
+  }
+
   function showMe(r, cred) {
     $('#m-left').textContent = r.left;
     $('#m-exp').textContent = r.exp ? (r.name + '，最近一批堂數的期限到 ' + r.exp + '。') : r.name + '，目前沒有可用的堂數。';
-    $('#m-unpaid').textContent = r.unpaid ? '有 ' + r.unpaid + ' 筆購買還在等老師確認付款。' : '';
+    $('#m-unpaid').textContent = r.unpaid ? '有 ' + r.unpaid + ' 筆購買付款確認中，付款資訊在下方「購買紀錄」。' : '';
+    showNews(r, cred.phone);
+    showLine(r.line, cred);
     const list = $('#m-list');
     list.textContent = '';
-    if (!r.upcoming.length) list.appendChild(el('p', 'hint', '目前沒有預約。'));
-    r.upcoming.forEach(u => {
-      const row = el('div', 'lesson');
+    if (!r.lessons.length) list.appendChild(el('p', 'hint', '目前沒有預約。'));
+    r.lessons.forEach(u => {
+      const active = !!ACTIVE[u.status];
+      const row = el('div', 'lesson' + (active ? '' : ' dim'));
       const left = el('div');
-      left.appendChild(el('b', null, u.date + ' ' + u.time.split('-')[0]));
-      left.appendChild(el('span', null, u.status));
+      left.appendChild(el('b', null, lessonWhen(u) + (u.mode ? '（' + u.mode + '）' : '')));
+      left.appendChild(el('span', u.status === '確認' ? 'ok' : null, LESSON_TXT[u.status] || u.status));
       row.appendChild(left);
-      const btn = el('button', 'copy', '取消');
-      btn.type = 'button';
-      btn.setAttribute('aria-label', '取消 ' + u.date + ' ' + u.time.split('-')[0] + ' 這堂');
-      btn.addEventListener('click', () => cancelLesson(u, cred, btn, false));
-      row.appendChild(btn);
+      if (active) {
+        const btn = el('button', 'copy', '取消');
+        btn.type = 'button';
+        btn.setAttribute('aria-label', '取消 ' + lessonWhen(u) + ' 這堂');
+        btn.addEventListener('click', () => cancelLesson(u, cred, btn, false));
+        row.appendChild(btn);
+      }
       list.appendChild(row);
     });
+    showBuys(r.buys);
     $('#meOut').hidden = false;
   }
 
@@ -717,6 +850,9 @@ if (!(window.google && google.script && google.script.run)) {
         }
         if (!(r && r.ok)) { reset(); $('#m-msg').textContent = (r && r.msg) || '取消失敗，請再試一次。'; return; }
         $('#m-msg').textContent = label + ' 已取消，' + (r.refunded ? '堂數已退回' : '這堂照扣') + '，目前剩 ' + r.left + ' 堂。';
+        const seen = getSeen(cred.phone) || {};
+        seen['L|' + u.date + '|' + u.time] = r.refunded ? '取消-退堂' : '取消-扣堂'; // 自己取消的不算新消息
+        setSeen(cred.phone, seen);
         google.script.run.withSuccessHandler(m => { if (m && m.ok) showMe(m, cred); }).myAccount(cred);
         load();
       })
