@@ -36,7 +36,10 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
 .brand span{color:var(--red)}
 .sub{margin:6px 0 0;color:#b9b9b9;font-size:15px}
 .hours{display:grid;gap:2px;font-size:14px;color:#d6d6d6}
-.hours b{font:500 15px Oswald,sans-serif;color:#fff;margin-right:8px;letter-spacing:.04em}
+.hours b{font:500 15px Oswald,sans-serif;color:#fff;margin-right:8px;letter-spacing:.04em;display:inline-block;min-width:42px}
+.hours a{color:#f2f2f2;text-decoration:underline;text-decoration-color:#6a6a6a;text-underline-offset:3px}
+.hours a:hover{text-decoration-color:#f2f2f2}
+.hours .hd-line{color:#4cd07d;font-weight:700;text-decoration-color:#2f7d4d}
 .tabs{display:flex;gap:4px;margin-top:22px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:none;background:none;border:0;color:#bdbdbd;padding:12px 16px;min-height:48px;cursor:pointer;font-weight:500;font-size:16px;border-bottom:4px solid transparent;margin-bottom:-6px}
@@ -52,6 +55,8 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
     <div class="hours">
       <div><b>SAT</b>週六 11:00 – 20:00</div>
       <div><b>SUN</b>週日 11:00 – 18:00</div>
+      <div><b>MAP</b><a class="addr-link" href="https://www.google.com/maps/search/?api=1&amp;query=%E8%87%BA%E5%8C%97%E5%B8%82%E4%B8%AD%E5%B1%B1%E5%8D%80%E9%9B%86%E8%8B%B1%E9%87%8C%E5%A4%A9%E7%A5%A5%E8%B7%AF6%E8%99%9FB1" target="_blank" rel="noopener"><span class="addr-text">臺北市中山區集英里天祥路6號B1</span></a></div>
+      <div><b>LINE</b><a class="line-link hd-line" href="https://line.me/R/ti/p/@624laiaf" target="_blank" rel="noopener"><span class="line-id">@624laiaf</span></a></div>
     </div>
   </div>
   <div class="wrap">
@@ -80,7 +85,7 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
 </style>
 <main class="wrap">
   <section id="tab-book">
-    <p class="notice">第一次上課嗎？請先 <button type="button" data-go="buy">購買堂數</button>，老師確認付款後就能用手機號碼和密碼預約。</p>
+    <p class="notice">第一次上課嗎？請先 <button type="button" data-go="buy">購買堂數</button>，老師確認付款後就能用手機號碼（或帳號）和密碼預約。</p>
     <div class="bar">
       <div class="legend">
         <span><i class="sw-open"></i>可預約</span>
@@ -112,13 +117,20 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
   <section id="tab-buy" hidden>
     <div class="card">
       <h2 id="buyTitle">購買堂數</h2>
-      <p class="lead" id="buyLead">選好方案、填資料並設定 4 位數密碼。付款後老師對帳開通，之後用「手機＋密碼」預約上課。</p>
+      <p class="lead" id="buyLead">選好方案、填資料並設定 4 位數密碼。付款後老師對帳開通，之後用「手機號碼或帳號＋密碼」預約上課。</p>
       <form id="buyForm" novalidate>
         <div class="plans" id="plans"></div>
-        <label for="b-name">姓名 <i>*</i></label>
+        <label for="b-coupon">優惠碼</label>
+        <div class="cp">
+          <input id="b-coupon" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="有優惠碼再填">
+          <button class="ghost" id="b-cpBtn" type="button">套用</button>
+        </div>
+        <p class="hint" id="b-cpMsg" role="status"></p>
+        <label for="b-name">姓名或稱呼 <i>*</i></label>
         <input id="b-name" autocomplete="name" maxlength="60">
-        <label for="b-phone">手機號碼 <i>*</i></label>
-        <input id="b-phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="12" placeholder="預約時用來登入">
+        <label for="b-phone">手機號碼或帳號 <i>*</i></label>
+        <input id="b-phone" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="例如 0912345678 或 amy_sing">
+        <p class="hint">預約時用來登入。不想留手機可以自訂帳號（4–20 字，英文、數字、底線、點，至少一個英文字母）；用帳號的話，請一定要加官方 LINE 並綁定，老師才聯絡得到你。</p>
         <label for="b-pin">設定 4 位數密碼 <i>*</i></label>
         <input id="b-pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="預約時要輸入，請記好">
         <p class="hint">之前買過的話，請輸入原本的密碼。</p>
@@ -178,7 +190,8 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
           <p class="due" id="b-due"></p>
           <div id="b-detail"></div>
         </div>
-        <p>老師對帳後會開通堂數，開通狀態可以到「我的堂數」查看，開通後就能到「預約上課」用手機號碼和密碼預約。堂數有效期限到 <b id="b-exp"></b>。</p>
+        <p>老師對帳後會開通堂數，開通狀態可以到「我的堂數」查看，開通後就能到「預約上課」用手機號碼（或帳號）和密碼預約。堂數有效期限到 <b id="b-exp"></b>。</p>
+        <p class="notice" id="b-idNote" hidden>你用的是帳號、沒有留手機，請一定要加官方 LINE，並到「我的堂數」綁定，老師才聯絡得到你。</p>
         <div class="linebox">
           <img class="line-qr" src="https://qr-official.line.me/gs/M_624laiaf_GW.png" alt="LINE 官方帳號 QR Code" width="120" height="120">
           <div>
@@ -196,8 +209,8 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
     <div class="card">
       <h2>我的堂數</h2>
       <form id="meForm" novalidate>
-        <label for="m-phone">手機號碼</label>
-        <input id="m-phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="12">
+        <label for="m-phone">手機號碼或帳號</label>
+        <input id="m-phone" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20">
         <label for="m-pin">密碼</label>
         <input id="m-pin" inputmode="numeric" maxlength="4" autocomplete="off">
         <p class="err" id="m-err"></p>
@@ -264,6 +277,12 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
 .payqr{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .payqr img{width:150px;height:auto;background:#fff;padding:6px;flex:none}
 .payqr .hint{margin:0}
+.cp{display:flex;gap:8px}
+.cp input{flex:1}
+.cp .ghost{flex:none}
+#b-cpMsg:empty{display:none}
+#b-cpMsg.cp-ok{color:var(--ink);font-weight:700}
+#b-cpMsg.cp-bad{color:var(--red)}
 .site-foot{font-size:13px;color:var(--mute);padding-bottom:32px}
 .site-foot a{color:var(--red);font-weight:700}
 </style>
@@ -350,9 +369,9 @@ legend{font-size:14px;font-weight:500;margin:14px 0 6px;padding:0}
     <form id="form" novalidate>
       <h2 id="ptitle">預約這堂課</h2>
       <p class="when" id="when"></p>
-      <p class="hint">用購買堂數時的手機號碼和密碼登入，送出後扣 1 堂。</p>
-      <label for="phone">手機號碼 <i>*</i></label>
-      <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="12">
+      <p class="hint">用購買堂數時的手機號碼（或帳號）和密碼登入，送出後扣 1 堂。</p>
+      <label for="phone">手機號碼或帳號 <i>*</i></label>
+      <input id="phone" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20">
       <label for="pin">密碼 <i>*</i></label>
       <input id="pin" inputmode="numeric" maxlength="4" autocomplete="off">
       <fieldset>
@@ -456,7 +475,8 @@ if (!(window.google && google.script && google.script.run)) {
     $$('.r-valid').forEach(p => { p.textContent = '期限：' + i.rules.valid; });
     $$('.r-refund').forEach(p => { p.textContent = '退費：' + i.rules.refund; });
     $$('.r-addr').forEach(p => { p.textContent = '實體課地點：' + i.address; });
-    $('#addrHint').textContent = '上課地點：' + i.address;
+    $$('.addr-text').forEach(a => { a.textContent = i.address; });
+    $$('.addr-link').forEach(a => { a.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(i.address); });
     if (i.bank) {
       const rows = $('#b-bankRows');
       rows.textContent = '';
@@ -609,7 +629,9 @@ if (!(window.google && google.script && google.script.run)) {
   }
 
   $$('input[name="mode"]').forEach(r => r.addEventListener('change', () => {
-    $('#addrHint').hidden = radio('mode') !== '實體';
+    const m = radio('mode');
+    $('#addrHint').textContent = m === '實體' ? '上課地點：' + (info ? info.address : '') : ((info && info.onlineNote) || '');
+    $('#addrHint').hidden = !m;
   }));
 
   $('#form').addEventListener('submit', e => {
@@ -630,7 +652,7 @@ if (!(window.google && google.script && google.script.run)) {
         if (r && r.ok) {
           store.set('red-phone', f.phone);
           $('#doneLeft').textContent = '已扣 1 堂，目前剩 ' + r.left + ' 堂';
-          $('#doneAddr').textContent = r.address ? '上課地點：' + r.address : '線上課的連結，老師確認後會傳給你。';
+          $('#doneAddr').textContent = r.address ? '上課地點：' + r.address : (r.online || (info && info.onlineNote) || '');
           $('#form').hidden = true;
           $('#done').hidden = false;
           $('#pin').value = ''; $('#song').value = ''; $('#note').value = ''; $('#agree').checked = false;
@@ -682,6 +704,30 @@ if (!(window.google && google.script && google.script.run)) {
     box.appendChild(q);
   }
 
+  /* ----- 優惠碼 ----- */
+  function applyCoupon() {
+    const code = $('#b-coupon').value.trim();
+    const msg = $('#b-cpMsg');
+    msg.className = 'hint';
+    if (!code) { msg.textContent = ''; return; }
+    msg.textContent = '檢查中…';
+    google.script.run
+      .withSuccessHandler(r => {
+        if (r && r.ok) {
+          msg.className = 'hint cp-ok';
+          msg.textContent = '✅ 已套用 ' + r.code + '：折 ' + money(r.off) + '，應付 ' + money(r.pay) + (r.newOnly ? '（新生優惠）' : '');
+        } else {
+          msg.className = 'hint cp-bad';
+          msg.textContent = (r && r.msg) || '無法使用這個優惠碼。';
+        }
+      })
+      .withFailureHandler(() => { msg.textContent = '連線失敗，請再試一次。'; })
+      .checkCoupon({ code: code, plan: radio('plan'), phone: $('#b-phone').value.trim() });
+  }
+  $('#b-cpBtn').addEventListener('click', applyCoupon);
+  $('#b-coupon').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); applyCoupon(); } });
+  $('#plans').addEventListener('change', () => { if ($('#b-coupon').value.trim() && $('#b-cpMsg').textContent) applyCoupon(); });
+
   /* ----- 購買堂數 ----- */
   $('#buyForm').addEventListener('submit', e => {
     e.preventDefault();
@@ -690,7 +736,7 @@ if (!(window.google && google.script && google.script.run)) {
       pin: $('#b-pin').value.trim(), level: $('#b-level').value,
       goals: $$('#b-goals input:checked').map(c => c.value), source: $('#b-source').value,
       parent: $('#b-parent').value.trim(), last5: $('#b-last5').value.trim(),
-      note: $('#b-note').value.trim(), agree: $('#b-agree').checked
+      note: $('#b-note').value.trim(), agree: $('#b-agree').checked, coupon: $('#b-coupon').value.trim()
     };
     if (!f.plan) { $('#b-err').textContent = '請選擇堂數方案。'; return; }
     if (!f.name || !f.phone || !f.pin || !f.level) { $('#b-err').textContent = '請填寫所有標示 * 的欄位。'; return; }
@@ -706,7 +752,9 @@ if (!(window.google && google.script && google.script.run)) {
         if (!(r && r.ok)) { $('#b-err').textContent = (r && r.msg) || '送出失敗，請再試一次。'; return; }
         store.set('red-phone', f.phone);
         const p = r.pay;
-        $('#b-due').textContent = p.n + ' 堂，請於 ' + p.hours + ' 小時內付款 ' + money(p.amount);
+        $('#b-due').textContent = p.n + ' 堂，請於 ' + p.hours + ' 小時內付款 ' + money(p.amount) +
+          (p.coupon ? '（已用優惠碼 ' + p.coupon + '，原價 ' + money(p.original) + '）' : '');
+        $('#b-idNote').hidden = /^[\d\s\-()+]+$/.test(f.phone);
         const box = $('#b-detail');
         box.textContent = '';
         bankRows(box, p.bank);
@@ -776,6 +824,9 @@ if (!(window.google && google.script && google.script.run)) {
       box.appendChild(wrap);
       return;
     }
+    if (!/^[\d\s\-()+]+$/.test(cred.phone)) {
+      box.appendChild(el('p', 'notice', '你用的是帳號、沒有留手機，請一定要綁定 LINE，老師才聯絡得到你。'));
+    }
     const qr = el('img', 'line-qr');
     qr.src = line.qr; qr.alt = 'LINE 官方帳號 QR Code'; qr.width = 120; qr.height = 120;
     wrap.appendChild(qr);
@@ -819,9 +870,10 @@ if (!(window.google && google.script && google.script.run)) {
     buys.forEach(b => {
       const row = el('div', 'buy');
       row.appendChild(el('b', null, b.time + '　' + b.n + ' 堂 ' + money(b.amount)));
+      const cpTxt = b.coupon ? '　優惠碼 ' + b.coupon : '';
       const st = b.status === 'paid' ? '✅ 已開通' + (b.exp ? '，期限到 ' + b.exp : '')
         : b.status === 'refunded' ? '已退費' : '付款確認中（老師對帳後開通）';
-      row.appendChild(el('span', null, st));
+      row.appendChild(el('span', null, st + cpTxt));
       if (b.pay) {
         const pb = el('div', 'paybox');
         pb.appendChild(el('p', 'due', (b.pay.due ? '請於 ' + b.pay.due + ' 前' : '請') + '轉帳 ' + money(b.amount)));
@@ -890,7 +942,7 @@ if (!(window.google && google.script && google.script.run)) {
   $('#meForm').addEventListener('submit', e => {
     e.preventDefault();
     const f = { phone: $('#m-phone').value.trim(), pin: $('#m-pin').value.trim() };
-    if (!f.phone || !f.pin) { $('#m-err').textContent = '請輸入手機號碼和密碼。'; return; }
+    if (!f.phone || !f.pin) { $('#m-err').textContent = '請輸入手機號碼（或帳號）和密碼。'; return; }
     $('#m-err').textContent = '';
     $('#m-send').disabled = true;
     $('#m-send').textContent = '查詢中…';
