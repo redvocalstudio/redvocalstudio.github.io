@@ -7,7 +7,13 @@
 <title>Red 歌唱課預約</title>
 <meta name="description" content="Red 歌唱課｜一對一・每堂 60 分鐘・線上購買堂數與預約上課">
 <meta property="og:title" content="Red 歌唱課預約">
-<meta property="og:description" content="一對一歌唱課，週六 11:00–18:00，線上購買堂數與預約。">
+<meta property="og:description" content="Find your voice. Own your sound. 一對一歌唱課：發聲與氣息、混聲高音、歌曲詮釋與舞台。週六 11:00–18:00，線上購買堂數與預約。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://redvocalstudio.github.io/">
+<meta property="og:image" content="https://redvocalstudio.github.io/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -45,6 +51,7 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
 .tab{flex:none;background:none;border:0;color:#bdbdbd;padding:12px 16px;min-height:48px;cursor:pointer;font-weight:500;font-size:16px;border-bottom:4px solid transparent;margin-bottom:-6px}
 .tab[aria-selected=true]{color:#fff;border-bottom-color:var(--red);background:#2a2a2a}
 .tab:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+@media (max-width:420px){.tab{padding:12px 11px;font-size:15px}.tabs{gap:0}}
 </style>
 <header>
   <div class="wrap">
@@ -60,6 +67,7 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
   </div>
   <div class="wrap">
     <nav class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="about" aria-selected="false">認識 Red</button>
       <button class="tab" role="tab" data-tab="book" aria-selected="true">預約上課</button>
       <button class="tab" role="tab" data-tab="buy" aria-selected="false">購買堂數</button>
       <button class="tab" role="tab" data-tab="me" aria-selected="false">我的堂數</button>
@@ -85,7 +93,119 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
 .foot{font-size:13px;color:var(--mute);padding:4px 0 40px}
 .foot p{margin:0 0 4px}
 </style>
+<style>
+.about{padding:24px 0 8px}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0;background:#1b1b1b;color:#f2f2f2}
+.hero img{display:block;width:100%;height:100%;min-height:420px;max-height:560px;object-fit:cover;object-position:55% 30%}
+.hero-text{padding:clamp(24px,5vw,56px);display:flex;flex-direction:column;justify-content:center}
+.hero-text .kicker{font:500 14px Oswald,sans-serif;letter-spacing:.18em;color:var(--red);margin:0 0 10px}
+.hero-text h2{font:700 clamp(34px,5.4vw,56px)/1.05 Oswald,sans-serif;margin:0 0 18px;letter-spacing:.01em}
+.hero-text p{margin:0 0 24px;color:#cfcfcf}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.cta .primary{margin:0;flex:1 1 160px;min-height:48px}
+.cta .ghost{flex:1 1 160px;border-color:currentColor}
+.hero .ghost{color:#f2f2f2}
+.hero .ghost:hover{background:#f2f2f2;color:#1b1b1b}
+.about h3{font:700 24px Oswald,"Noto Sans TC",sans-serif;margin:44px 0 14px;display:flex;align-items:center;gap:10px}
+.about h3::before{content:"";width:6px;height:24px;background:var(--red)}
+.bio p{margin:0 0 12px;max-width:46em}
+.skills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.skill{background:var(--card);border-top:4px solid var(--red);padding:16px 18px}
+.skill b{font:700 18px Oswald,"Noto Sans TC",sans-serif;display:block;margin-bottom:6px}
+.skill ul,.fit ul{margin:0;padding-left:1.1em}
+.skill li{margin:3px 0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 32px}
+.fit li{margin:6px 0}
+.steps{margin:0;padding:0;list-style:none;counter-reset:st}
+.steps li{counter-increment:st;display:flex;gap:12px;align-items:baseline;margin:8px 0}
+.steps li::before{content:counter(st);font:700 20px Oswald,sans-serif;color:var(--red);min-width:18px}
+.faq details{background:var(--card);border-left:4px solid var(--line);margin:0 0 8px}
+.faq details[open]{border-left-color:var(--red)}
+.faq summary{cursor:pointer;padding:14px 16px;font-weight:500;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:500 20px/1 Oswald,sans-serif;color:var(--mute)}
+.faq details[open] summary::after{content:"−"}
+.faq details p{margin:0;padding:0 16px 14px;color:var(--mute)}
+.about-end{margin:44px 0 24px;padding:28px;background:#1b1b1b;color:#f2f2f2;text-align:center}
+.about-end p{margin:0 0 16px;font:700 22px Oswald,"Noto Sans TC",sans-serif}
+.about-end .cta{max-width:460px;margin:0 auto}
+.about-end .ghost{color:#f2f2f2}
+.about-end .ghost:hover{background:#f2f2f2;color:#1b1b1b}
+@media (max-width:760px){
+  .hero{grid-template-columns:1fr}
+  .hero img{min-height:0;max-height:none;aspect-ratio:4/4.2;height:auto}
+  .skills,.two{grid-template-columns:1fr}
+}
+</style>
 <main class="wrap">
+  <section id="tab-about" class="about" hidden>
+    <div class="hero">
+      <img src="https://redvocalstudio.github.io/red.jpg" alt="Red 在舞台上演唱" width="900" height="1200">
+      <div class="hero-text">
+        <p class="kicker">RED VOCAL STUDIO</p>
+        <h2>Find your voice.<br>Own your sound.</h2>
+        <p>一對一歌唱課，依照你的聲音條件與目標，找到屬於自己的演唱方式。</p>
+        <div class="cta">
+          <button class="primary" type="button" data-go="buy">購買堂數</button>
+          <button class="ghost" type="button" data-go="book">預約上課</button>
+        </div>
+      </div>
+    </div>
+
+    <h3>關於 Red</h3>
+    <div class="bio">
+      <p>擁有約十年歌唱學習經驗，具備多次歌唱比賽及舞台演出經歷。擅長流行歌唱技巧、聲音控制、高音開發、節奏律動及歌曲詮釋。</p>
+      <p>教學著重於理解發聲原理，透過循序漸進的訓練，依照每位學生的聲音條件與學習目標，建立適合自己的演唱方式。</p>
+      <p>相信歌唱不只是技巧的展現，更是情感與自我表達的延伸。希望幫助每位學生突破聲音限制，找到屬於自己的聲音。</p>
+    </div>
+
+    <h3>教學專長</h3>
+    <div class="skills">
+      <div class="skill"><b>基礎</b><ul><li>發聲與氣息控制</li><li>聲帶閉合與聲區轉換</li><li>音準、節奏與律動</li></ul></div>
+      <div class="skill"><b>進階</b><ul><li>混聲、高音與 Belt 技巧</li><li>音色變化與聲音表現</li></ul></div>
+      <div class="skill"><b>舞台</b><ul><li>歌曲詮釋與情感表達</li><li>歌唱比賽與舞台演出指導</li></ul></div>
+    </div>
+
+    <div class="two">
+      <div class="fit">
+        <h3>適合誰</h3>
+        <ul>
+          <li>完全沒學過、想從零開始的人</li>
+          <li>唱高音會卡、容易破音或喉嚨累的人</li>
+          <li>想準備歌唱比賽、試鏡或表演的人</li>
+          <li>單純喜歡唱歌，想唱得更好聽的人</li>
+        </ul>
+      </div>
+      <div>
+        <h3>一堂課怎麼進行</h3>
+        <ol class="steps">
+          <li>暖身與發聲練習</li>
+          <li>針對你的問題做技巧訓練</li>
+          <li>用你想練的歌實際應用</li>
+          <li>給你回家的練習重點</li>
+        </ol>
+        <p class="hint">每堂 60 分鐘・實體或線上</p>
+      </div>
+    </div>
+
+    <h3>常見問題</h3>
+    <div class="faq">
+      <details><summary>完全沒基礎可以嗎？</summary><p>可以，會依照你的程度從頭開始。</p></details>
+      <details><summary>要準備什麼？</summary><p>帶一首想練的歌、一瓶水。預約時可以先填想練的歌。</p></details>
+      <details><summary>可以上線上課嗎？</summary><p>可以，使用 Google Meet，連結由官方 LINE <span class="line-id">@624laiaf</span> 傳給你。</p></details>
+      <details><summary>臨時不能來怎麼辦？</summary><p>上課前 24 小時以上取消，堂數會退回。</p></details>
+      <details><summary>堂數多久要用完？</summary><p>購買後 6 個月內。</p></details>
+    </div>
+
+    <div class="about-end">
+      <p>準備好開始了嗎？</p>
+      <div class="cta">
+        <button class="primary" type="button" data-go="buy">購買堂數</button>
+        <button class="ghost" type="button" data-go="book">預約上課</button>
+      </div>
+    </div>
+  </section>
+
   <section id="tab-book">
     <p class="notice">第一次上課嗎？請先 <button type="button" data-go="buy">購買堂數</button>，老師確認付款後就能用手機號碼（或帳號）和密碼預約。</p>
     <div class="bar">
@@ -521,7 +641,8 @@ if (!(window.google && google.script && google.script.run)) {
   /* ----- 分頁 ----- */
   function go(tab) {
     $$('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === tab)));
-    ['book', 'buy', 'me'].forEach(k => { $('#tab-' + k).hidden = k !== tab; });
+    ['about', 'book', 'buy', 'me'].forEach(k => { $('#tab-' + k).hidden = k !== tab; });
+    try { history.replaceState(null, '', tab === 'book' ? location.pathname + location.search : '#' + tab); } catch (e) {}
     closeForm();
     if (tab === 'me' && !$('#m-phone').value) $('#m-phone').value = store.get('red-phone');
     if (tab === 'me' && getAuth() && $('#meOut').hidden && !$('#m-send').disabled) $('#meForm').requestSubmit();
@@ -1086,6 +1207,12 @@ if (!(window.google && google.script && google.script.run)) {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeForm(); });
   $('#reload').addEventListener('click', load);
   fillAuth();
+  (() => {
+    const h = location.hash.slice(1);
+    if (['about', 'buy', 'me'].indexOf(h) >= 0) go(h);
+    else if (!h && !store.get('red-visited') && !store.get('red-phone') && !getAuth()) go('about');
+    store.set('red-visited', '1');
+  })();
 
   load();
 }
