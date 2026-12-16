@@ -79,6 +79,9 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
 .notice{background:var(--card);border-left:5px solid var(--red);padding:12px 14px;margin:16px 0 0;font-size:15px}
 .notice button{background:none;border:0;color:var(--red);font-weight:700;padding:0;cursor:pointer;text-decoration:underline;font-size:15px}
 #msg{padding:40px 0;color:var(--mute);text-align:center}
+#msg.loading::after{content:"";display:block;height:220px;margin:18px auto 0;max-width:760px;background:linear-gradient(90deg,var(--card) 0,var(--line) 50%,var(--card) 100%);background-size:200% 100%;animation:shine 1.2s linear infinite;opacity:.6}
+@keyframes shine{from{background-position:200% 0}to{background-position:-200% 0}}
+.stale{font-size:13px;color:var(--mute);margin:8px 0 0}
 .foot{font-size:13px;color:var(--mute);padding:4px 0 40px}
 .foot p{margin:0 0 4px}
 </style>
@@ -164,7 +167,7 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
         <fieldset>
           <legend>付款方式：銀行轉帳</legend>
           <div class="paybox" id="b-bank">
-            <p class="due">可以先轉帳再送出，或送出後 <span class="pay-hours">4</span> 小時內轉帳</p>
+            <p class="due">可以先轉帳再送出，或送出後 <span class="pay-hours">4</span> 小時內轉帳；超過時間沒付款，這筆申請會自動取消</p>
             <div id="b-bankRows"></div>
           </div>
         </fieldset>
@@ -220,10 +223,13 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
         <input id="m-phone" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20">
         <label for="m-pin">密碼</label>
         <input id="m-pin" inputmode="numeric" maxlength="4" autocomplete="off">
+        <p class="hint">忘記密碼？已綁定 LINE 的話，傳「忘記密碼」給官方帳號 <span class="line-id">@624laiaf</span> 就能查詢。</p>
+        <label class="agree remember"><input type="checkbox" id="m-remember"><span>記住我（30 天內這台裝置不用再輸入密碼；共用的電腦請不要勾）</span></label>
         <p class="err" id="m-err"></p>
         <button class="primary" id="m-send" type="submit">查詢</button>
       </form>
       <div id="meOut" hidden>
+        <p class="hint" id="m-who"></p>
         <div class="news" id="m-news" hidden></div>
         <div class="stat"><b id="m-left"></b><span>剩餘堂數</span></div>
         <p id="m-exp" class="hint"></p>
@@ -295,6 +301,10 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
 .credbox .hint{margin:8px 0 0}
 #buyDone .act{flex-wrap:wrap}
 #buyDone .act .ghost{flex:1}
+.remember span{font-size:14px;color:var(--mute)}
+.calink{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:13px}
+.calink a{color:var(--red);font-weight:500}
+.linkbtn{background:none;border:0;padding:0;color:var(--red);text-decoration:underline;cursor:pointer;font-size:13px}
 .site-foot{font-size:13px;color:var(--mute);padding-bottom:32px}
 .site-foot a{color:var(--red);font-weight:700}
 </style>
@@ -386,6 +396,8 @@ legend{font-size:14px;font-weight:500;margin:14px 0 6px;padding:0}
       <input id="phone" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20">
       <label for="pin">密碼 <i>*</i></label>
       <input id="pin" inputmode="numeric" maxlength="4" autocomplete="off">
+      <p class="hint">忘記密碼？已綁定 LINE 的話，傳「忘記密碼」給官方帳號 <span class="line-id">@624laiaf</span> 就能查詢。</p>
+      <label class="agree remember"><input type="checkbox" id="remember"><span>記住我（30 天內這台裝置不用再輸入密碼；共用的電腦請不要勾）</span></label>
       <fieldset>
         <legend>上課方式 <i>*</i></legend>
         <div class="opts">
@@ -410,6 +422,7 @@ legend{font-size:14px;font-weight:500;margin:14px 0 6px;padding:0}
       <p class="when" id="doneWhen"></p>
       <div class="paybox"><p class="due" id="doneLeft"></p></div>
       <p id="doneAddr" class="hint"></p>
+      <div class="calink" id="doneCal"></div>
       <p>老師確認後可以到「我的堂數」查看；如果老師無法上課，這堂會退回給你。在「我的堂數」綁定 LINE，上課前一天會提醒你。</p>
       <div class="act"><button class="primary" type="button" data-close>好的</button></div>
     </div>
@@ -452,6 +465,48 @@ if (!(window.google && google.script && google.script.run)) {
     get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   };
+  /* 記住我：帳號和密碼存在這台裝置 30 天 */
+  const AUTH_DAYS = 30;
+  const getAuth = () => { try { const a = JSON.parse(store.get('red-auth') || 'null'); return a && a.exp > Date.now() ? a : null; } catch (e) { return null; } };
+  const setAuth = (phone, pin) => store.set('red-auth', JSON.stringify({ phone: phone, pin: pin, exp: Date.now() + AUTH_DAYS * 864e5 }));
+  const clearAuth = () => { try { localStorage.removeItem('red-auth'); } catch (e) {} };
+  const rememberIf = (box, phone, pin) => { if (box.checked) setAuth(phone, pin); else if (getAuth()) clearAuth(); };
+  function fillAuth() {
+    const a = getAuth();
+    if (!a) return;
+    $('#m-phone').value = a.phone; $('#m-pin').value = a.pin; $('#m-remember').checked = true;
+    $('#phone').value = a.phone; $('#pin').value = a.pin; $('#remember').checked = true;
+  }
+
+  /* 加到行事曆：Google 行事曆連結＋iPhone 用的 .ics */
+  function calLinks(u) {
+    const m = String(u.date).match(/(\d{4})\/(\d{1,2})\/(\d{1,2})/);
+    const h = parseInt(u.time, 10);
+    const box = el('div', 'calink');
+    if (!m || isNaN(h)) return box;
+    const start = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], h - 8));
+    const end = new Date(start.getTime() + 3600e3);
+    const z = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+    const title = 'Red 歌唱課（' + (u.mode || '') + '）';
+    const where = u.mode === '實體' && info ? info.address : 'Google Meet';
+    const note = u.mode === '線上' && info ? info.onlineNote : '取消請到預約網站「我的堂數」：' + location.origin + location.pathname;
+    const g = el('a', null, '＋ Google 行事曆');
+    g.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(title) +
+      '&dates=' + z(start) + '/' + z(end) + '&location=' + encodeURIComponent(where) + '&details=' + encodeURIComponent(note);
+    g.target = '_blank'; g.rel = 'noopener';
+    const esc = t => String(t).replace(/[\\;,]/g, x => '\\' + x).replace(/\n/g, '\\n');
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Red//Booking//ZH', 'BEGIN:VEVENT',
+      'UID:' + z(start) + '-red@redvocalstudio', 'DTSTAMP:' + z(new Date()), 'DTSTART:' + z(start), 'DTEND:' + z(end),
+      'SUMMARY:' + esc(title), 'LOCATION:' + esc(where), 'DESCRIPTION:' + esc(note),
+      'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(title), 'END:VALARM',
+      'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const i = el('a', null, '＋ iPhone／其他行事曆');
+    i.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
+    i.download = 'red-lesson-' + z(start).slice(0, 8) + '.ics';
+    box.appendChild(g); box.appendChild(i);
+    return box;
+  }
+
   let pick = null, info = null;
   let byIso = {}, months = [], month = '', selIso = '';
 
@@ -469,6 +524,7 @@ if (!(window.google && google.script && google.script.run)) {
     ['book', 'buy', 'me'].forEach(k => { $('#tab-' + k).hidden = k !== tab; });
     closeForm();
     if (tab === 'me' && !$('#m-phone').value) $('#m-phone').value = store.get('red-phone');
+    if (tab === 'me' && getAuth() && $('#meOut').hidden && !$('#m-send').disabled) $('#meForm').requestSubmit();
     window.scrollTo(0, 0);
   }
   $$('.tab').forEach(t => t.addEventListener('click', () => go(t.dataset.tab)));
@@ -519,11 +575,19 @@ if (!(window.google && google.script && google.script.run)) {
 
   /* ----- 預約時段 ----- */
   function load() {
-    $('#msg').hidden = false;
-    $('#msg').textContent = '載入時段中…';
+    let shown = false;
+    try {
+      const c = JSON.parse(store.get('red-slots') || 'null');
+      if (c && Date.now() - c.at < 10 * 60e3) { render(c.data); shown = true; $('#msg').hidden = false; $('#msg').className = 'stale'; $('#msg').textContent = '更新時段中…'; }
+    } catch (e) {}
+    if (!shown) { $('#msg').hidden = false; $('#msg').className = 'loading'; $('#msg').textContent = '載入時段中…'; }
     google.script.run
-      .withSuccessHandler(render)
-      .withFailureHandler(() => { $('#msg').textContent = '載入失敗，請重新整理頁面。'; })
+      .withSuccessHandler(d => {
+        $('#msg').className = '';
+        render(d);
+        try { store.set('red-slots', JSON.stringify({ at: Date.now(), data: d })); } catch (e) {}
+      })
+      .withFailureHandler(() => { $('#msg').className = ''; $('#msg').hidden = false; $('#msg').textContent = shown ? '更新失敗，顯示的可能不是最新時段，請重新整理。' : '載入失敗，請重新整理頁面。'; })
       .getSlots();
   }
 
@@ -663,11 +727,16 @@ if (!(window.google && google.script && google.script.run)) {
       .withSuccessHandler(r => {
         if (r && r.ok) {
           store.set('red-phone', f.phone);
+          rememberIf($('#remember'), f.phone, f.pin);
+          const dc = $('#doneCal');
+          dc.textContent = '';
+          dc.appendChild(calLinks({ date: f.date, time: f.time, mode: f.mode }));
           $('#doneLeft').textContent = '已扣 1 堂，目前剩 ' + r.left + ' 堂';
           $('#doneAddr').textContent = r.address ? '上課地點：' + r.address : (r.online || (info && info.onlineNote) || '');
           $('#form').hidden = true;
           $('#done').hidden = false;
-          $('#pin').value = ''; $('#song').value = ''; $('#note').value = ''; $('#agree').checked = false;
+          if (!getAuth()) $('#pin').value = '';
+          $('#song').value = ''; $('#note').value = ''; $('#agree').checked = false;
           load();
         } else {
           showErr($('#err'), r, '送出失敗，請再試一次。');
@@ -826,6 +895,7 @@ if (!(window.google && google.script && google.script.run)) {
       if (prev[k] === b.status || b.status === 'unpaid') return;
       if (b.status === 'paid') news.push('✅ ' + b.time + ' 購買的 ' + b.n + ' 堂已開通' + (b.exp ? '，期限到 ' + b.exp : '') + '，可以預約上課了！');
       if (b.status === 'refunded') news.push(b.time + ' 購買的 ' + b.n + ' 堂已辦理退費。');
+      if (b.status === 'cancelled') news.push(b.time + ' 的購買申請超過付款期限，已自動取消。如果你已經轉帳，請傳 LINE 告訴老師。');
     });
     r.lessons.forEach(u => {
       const k = 'L|' + u.date + '|' + u.time;
@@ -901,7 +971,9 @@ if (!(window.google && google.script && google.script.run)) {
       row.appendChild(el('b', null, b.time + '　' + b.n + ' 堂 ' + money(b.amount)));
       const cpTxt = b.coupon ? '　優惠碼 ' + b.coupon : '';
       const st = b.status === 'paid' ? '✅ 已開通' + (b.exp ? '，期限到 ' + b.exp : '')
-        : b.status === 'refunded' ? '已退費' : '付款確認中（老師對帳後開通）';
+        : b.status === 'refunded' ? '已退費'
+        : b.status === 'cancelled' ? '已取消（超過付款期限）。如果你已經轉帳，請傳 LINE 告訴老師。'
+        : '付款確認中（老師對帳後開通）';
       row.appendChild(el('span', null, st + cpTxt));
       if (b.pay) {
         const pb = el('div', 'paybox');
@@ -928,6 +1000,7 @@ if (!(window.google && google.script && google.script.run)) {
       const left = el('div');
       left.appendChild(el('b', null, lessonWhen(u) + (u.mode ? '（' + u.mode + '）' : '')));
       left.appendChild(el('span', u.status === '確認' ? 'ok' : null, LESSON_TXT[u.status] || u.status));
+      if (active) left.appendChild(calLinks(u));
       row.appendChild(left);
       if (active) {
         const btn = el('button', 'copy', '取消');
@@ -939,6 +1012,20 @@ if (!(window.google && google.script && google.script.run)) {
       list.appendChild(row);
     });
     showBuys(r.buys);
+    const who = $('#m-who');
+    who.textContent = '';
+    if (getAuth()) {
+      who.appendChild(document.createTextNode('這台裝置已記住你的登入。 '));
+      const out = el('button', 'linkbtn', '登出並忘記這台裝置');
+      out.type = 'button';
+      out.addEventListener('click', () => {
+        clearAuth();
+        ['#m-pin', '#pin'].forEach(k => { $(k).value = ''; });
+        $('#m-remember').checked = false; $('#remember').checked = false;
+        $('#meOut').hidden = true;
+      });
+      who.appendChild(out);
+    }
     $('#meOut').hidden = false;
   }
 
@@ -981,6 +1068,7 @@ if (!(window.google && google.script && google.script.run)) {
         $('#m-send').textContent = '查詢';
         if (!(r && r.ok)) { $('#meOut').hidden = true; showErr($('#m-err'), r, '查詢失敗，請再試一次。'); return; }
         store.set('red-phone', f.phone);
+        rememberIf($('#m-remember'), f.phone, f.pin);
         $('#m-msg').textContent = '';
         showMe(r, f);
       })
@@ -997,6 +1085,7 @@ if (!(window.google && google.script && google.script.run)) {
   $('#mask').addEventListener('click', e => { if (e.target === e.currentTarget) closeForm(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeForm(); });
   $('#reload').addEventListener('click', load);
+  fillAuth();
 
   load();
 }
