@@ -150,7 +150,13 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
         </select>
         <label for="b-parent">家長聯絡方式</label>
         <input id="b-parent" maxlength="100" placeholder="未滿 18 歲請填家長的電話或 LINE">
-        <p class="hint">付款方式：銀行轉帳（送出後會顯示轉帳帳號）</p>
+        <fieldset>
+          <legend>付款方式：銀行轉帳</legend>
+          <div class="paybox" id="b-bank">
+            <p class="due">可以先轉帳再送出，或送出後 <span class="pay-hours">4</span> 小時內轉帳</p>
+            <div id="b-bankRows"></div>
+          </div>
+        </fieldset>
         <label for="b-last5">轉帳帳號後五碼</label>
         <input id="b-last5" inputmode="numeric" maxlength="5" placeholder="還沒轉帳可以先空著，轉帳後再傳 LINE 告訴老師">
         <label for="b-note">想問老師或是想讓老師知道的事情</label>
@@ -255,6 +261,9 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
 .buy{padding:10px 0;border-top:1px solid var(--line)}
 .buy>span{color:var(--mute);font-size:14px;display:block}
 .buy .paybox{margin:8px 0 0}
+.payqr{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.payqr img{width:150px;height:auto;background:#fff;padding:6px;flex:none}
+.payqr .hint{margin:0}
 .site-foot{font-size:13px;color:var(--mute);padding-bottom:32px}
 .site-foot a{color:var(--red);font-weight:700}
 </style>
@@ -448,6 +457,12 @@ if (!(window.google && google.script && google.script.run)) {
     $$('.r-refund').forEach(p => { p.textContent = '退費：' + i.rules.refund; });
     $$('.r-addr').forEach(p => { p.textContent = '實體課地點：' + i.address; });
     $('#addrHint').textContent = '上課地點：' + i.address;
+    if (i.bank) {
+      const rows = $('#b-bankRows');
+      rows.textContent = '';
+      bankRows(rows, i.bank);
+    }
+    if (i.payHours) $$('.pay-hours').forEach(s => { s.textContent = i.payHours; });
     if (i.line) {
       $$('.line-link').forEach(a => { a.href = i.line.url; });
       $$('.line-id').forEach(s => { s.textContent = i.line.id; });
@@ -654,6 +669,19 @@ if (!(window.google && google.script && google.script.run)) {
     return row;
   }
 
+  /* 銀行、帳號（可複製）＋轉帳 QR Code */
+  function bankRows(box, bank) {
+    box.appendChild(payRow('銀行', bank.code + ' ' + bank.name));
+    box.appendChild(payRow('帳號', bank.account));
+    if (!bank.qr) return;
+    const q = el('div', 'payqr');
+    const img = el('img');
+    img.src = bank.qr; img.alt = '轉帳 QR Code'; img.width = 180; img.height = 177; img.loading = 'lazy';
+    q.appendChild(img);
+    q.appendChild(el('p', 'hint', '用銀行 App 掃描轉帳。用手機看這頁的話，可以長按圖片存到相簿，再用銀行 App 讀取圖片。'));
+    box.appendChild(q);
+  }
+
   /* ----- 購買堂數 ----- */
   $('#buyForm').addEventListener('submit', e => {
     e.preventDefault();
@@ -681,8 +709,7 @@ if (!(window.google && google.script && google.script.run)) {
         $('#b-due').textContent = p.n + ' 堂，請於 ' + p.hours + ' 小時內付款 ' + money(p.amount);
         const box = $('#b-detail');
         box.textContent = '';
-        box.appendChild(payRow('銀行', p.bank.code + ' ' + p.bank.name));
-        box.appendChild(payRow('帳號', p.bank.account));
+        bankRows(box, p.bank);
         $('#b-exp').textContent = p.exp;
         $('#buyForm').hidden = true;
         $('#buyLead').hidden = true;
@@ -798,8 +825,7 @@ if (!(window.google && google.script && google.script.run)) {
       if (b.pay) {
         const pb = el('div', 'paybox');
         pb.appendChild(el('p', 'due', (b.pay.due ? '請於 ' + b.pay.due + ' 前' : '請') + '轉帳 ' + money(b.amount)));
-        pb.appendChild(payRow('銀行', b.pay.bank.code + ' ' + b.pay.bank.name));
-        pb.appendChild(payRow('帳號', b.pay.bank.account));
+        bankRows(pb, (info && info.bank) || b.pay.bank);
         row.appendChild(pb);
       }
       box.appendChild(row);
