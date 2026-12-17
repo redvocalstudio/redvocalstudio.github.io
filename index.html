@@ -193,7 +193,7 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
       <details><summary>完全沒基礎可以嗎？</summary><p>可以，會依照你的程度從頭開始。</p></details>
       <details><summary>要準備什麼？</summary><p>帶一首想練的歌、一瓶水。預約時可以先填想練的歌。</p></details>
       <details><summary>可以上線上課嗎？</summary><p>可以，使用 Google Meet，連結由官方 LINE <span class="line-id">@624laiaf</span> 傳給你。</p></details>
-      <details><summary>臨時不能來怎麼辦？</summary><p>上課前 24 小時以上取消，堂數會退回。</p></details>
+      <details><summary>臨時不能來怎麼辦？</summary><p>上課前 20 小時以上，可以在「我的堂數」改期或取消，堂數會退回。</p></details>
       <details><summary>堂數多久要用完？</summary><p>購買後 6 個月內。</p></details>
     </div>
 
@@ -403,6 +403,14 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
 #m-msg:empty{display:none}
 .lesson.dim b{color:var(--mute);font-weight:500}
 .lesson .ok{color:var(--ink)}
+.lesson .btns{display:flex;flex-direction:column;gap:6px;flex:none}
+.resched{border-top:0;padding:4px 0 14px;display:grid;gap:8px}
+.resched .two-sel{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.resched select{width:100%;min-height:44px;padding:6px 8px;background:var(--card);border:1.5px solid var(--line)}
+.resched .act{display:flex;gap:8px}
+.resched .act button{flex:1;margin:0}
+.resched .err{margin:0}
+.resched .err:empty{display:none}
 .news{border:1.5px solid var(--red);background:var(--bg);padding:12px 14px;margin-top:18px}
 .news h3{margin:0 0 6px;font-size:15px}
 .news p{margin:4px 0;font-size:15px}
@@ -1017,13 +1025,15 @@ if (!(window.google && google.script && google.script.run)) {
   const seenKey = phone => 'red-seen-' + phone;
   const getSeen = phone => { try { return JSON.parse(store.get(seenKey(phone)) || 'null'); } catch (e) { return null; } };
   const setSeen = (phone, m) => store.set(seenKey(phone), JSON.stringify(m));
-  const ACTIVE = { '待確認': 1, '確認': 1 };
+  const ACTIVE = { '待確認': 1, '確認': 1, '改期待確認': 1 };
   const LESSON_TXT = {
     '待確認': '待老師確認',
     '確認': '✅ 老師已確認',
     '拒絕': '老師這堂無法上課，堂數已退回',
     '取消-退堂': '已取消，堂數已退回',
-    '取消-扣堂': '已取消（上課前 24 小時內，這堂照扣）'
+    '取消-扣堂': '已取消（上課前 20 小時內，這堂照扣）',
+    '改期待確認': '改期申請中，等老師確認',
+    '改期': '已改期'
   };
   const lessonWhen = u => u.date + ' ' + u.time.split('-')[0];
 
@@ -1141,14 +1151,30 @@ if (!(window.google && google.script && google.script.run)) {
       const left = el('div');
       left.appendChild(el('b', null, lessonWhen(u) + (u.mode ? '（' + u.mode + '）' : '')));
       left.appendChild(el('span', u.status === '確認' ? 'ok' : null, LESSON_TXT[u.status] || u.status));
-      if (active) left.appendChild(calLinks(u));
+      if (u.from) left.appendChild(el('span', null, (u.status === '改期待確認' ? '原本：' : '改自：') + shortWhen(u.from)));
+      if (u.to) left.appendChild(el('span', null, '🔁 已申請改到 ' + shortWhen(u.to) + '，等老師確認'));
+      if (active && u.status !== '改期待確認') left.appendChild(calLinks(u));
       row.appendChild(left);
       if (active) {
-        const btn = el('button', 'copy', '取消');
-        btn.type = 'button';
-        btn.setAttribute('aria-label', '取消 ' + lessonWhen(u) + ' 這堂');
-        btn.addEventListener('click', () => cancelLesson(u, cred, btn, false));
-        row.appendChild(btn);
+        const btns = el('div', 'btns');
+        if (u.status === '改期待確認') {
+          const w = el('button', 'copy', '撤回改期');
+          w.type = 'button';
+          w.addEventListener('click', () => cancelLesson(u, cred, w, false));
+          btns.appendChild(w);
+        } else if (!u.to) {
+          const mv = el('button', 'copy', '更改時段');
+          mv.type = 'button';
+          mv.setAttribute('aria-label', '更改 ' + lessonWhen(u) + ' 這堂的時段');
+          btns.appendChild(mv);
+          const btn = el('button', 'copy', '取消');
+          btn.type = 'button';
+          btn.setAttribute('aria-label', '取消 ' + lessonWhen(u) + ' 這堂');
+          btn.addEventListener('click', () => cancelLesson(u, cred, btn, false));
+          btns.appendChild(btn);
+          mv.addEventListener('click', () => toggleResched(u, cred, row));
+        }
+        if (btns.children.length) row.appendChild(btns);
       }
       list.appendChild(row);
     });
@@ -1170,12 +1196,73 @@ if (!(window.google && google.script && google.script.run)) {
     $('#meOut').hidden = false;
   }
 
+  const shortWhen = k => String(k).replace(/^\d{4}\//, '').replace(/-\d{2}:\d{2}$/, '');
+
+  /* 更改時段：在那堂下面展開，選新的日期和時間 */
+  function toggleResched(u, cred, row) {
+    const nx = row.nextElementSibling;
+    if (nx && nx.classList.contains('resched')) { nx.remove(); return; }
+    $$('.resched').forEach(x => x.remove());
+    const box = el('div', 'resched');
+    const days = Object.keys(byIso).sort().map(k => byIso[k])
+      .filter(d => d.slots.some(x => x.status === 'open' && !(d.date === u.date && x.time === u.time)));
+    if (!days.length) {
+      box.appendChild(el('p', 'hint', '目前沒有其他可預約的時段，請稍後再試，或傳 LINE 給老師。'));
+      row.after(box);
+      return;
+    }
+    box.appendChild(el('p', 'hint', '選一個新的時段，送出後等老師確認。確認前原本這堂（' + lessonWhen(u) + '）都還保留著。'));
+    const two = el('div', 'two-sel');
+    const dSel = document.createElement('select'); dSel.setAttribute('aria-label', '新的日期');
+    const tSel = document.createElement('select'); tSel.setAttribute('aria-label', '新的時間');
+    days.forEach(d => { const o = document.createElement('option'); o.value = d.iso; o.textContent = d.date.replace(/^\d{4}\//, ''); dSel.appendChild(o); });
+    const fillT = () => {
+      const d = byIso[dSel.value];
+      tSel.textContent = '';
+      d.slots.filter(x => x.status === 'open' && !(d.date === u.date && x.time === u.time)).forEach(x => {
+        const o = document.createElement('option'); o.value = x.time; o.textContent = x.time.split('-')[0]; tSel.appendChild(o);
+      });
+    };
+    dSel.addEventListener('change', fillT);
+    fillT();
+    two.appendChild(dSel); two.appendChild(tSel);
+    box.appendChild(two);
+    const err = el('p', 'err');
+    const act = el('div', 'act');
+    const go = el('button', 'primary', '送出改期申請'); go.type = 'button';
+    const no = el('button', 'ghost', '不改了'); no.type = 'button';
+    no.addEventListener('click', () => box.remove());
+    go.addEventListener('click', () => {
+      const d = byIso[dSel.value];
+      if (!d || !tSel.value) { err.textContent = '請選新的日期和時間。'; return; }
+      go.disabled = true; go.textContent = '送出中…'; err.textContent = '';
+      google.script.run
+        .withSuccessHandler(r => {
+          if (!(r && r.ok)) { go.disabled = false; go.textContent = '送出改期申請'; err.textContent = (r && r.msg) || '送出失敗，請再試一次。'; return; }
+          $('#m-msg').textContent = '已送出改期申請：' + lessonWhen(u) + ' → ' + r.date + ' ' + r.time.split('-')[0] + '，老師確認後會更新。';
+          const seen = getSeen(cred.phone) || {};
+          seen['L|' + r.date + '|' + r.time] = '改期待確認';
+          setSeen(cred.phone, seen);
+          google.script.run.withSuccessHandler(m => { if (m && m.ok) showMe(m, cred); }).myAccount(cred);
+          load();
+        })
+        .withFailureHandler(() => { go.disabled = false; go.textContent = '送出改期申請'; err.textContent = '連線失敗，請再試一次。'; })
+        .reschedule({ phone: cred.phone, pin: cred.pin, date: u.date, time: u.time, newDate: d.date, newTime: tSel.value, mode: u.mode });
+    });
+    box.appendChild(err);
+    act.appendChild(go); act.appendChild(no);
+    box.appendChild(act);
+    row.after(box);
+  }
+
   function cancelLesson(u, cred, btn, late) {
     const label = u.date + ' ' + u.time.split('-')[0];
-    if (!late && !window.confirm('確定要取消 ' + label + ' 這堂課嗎？')) return;
+    const wd = u.status === '改期待確認';
+    if (!late && !window.confirm(wd ? '確定要撤回改到 ' + label + ' 的申請嗎？原本那堂照常上課。' : '確定要取消 ' + label + ' 這堂課嗎？')) return;
+    const txt = btn.textContent;
     btn.disabled = true;
-    btn.textContent = '取消中…';
-    const reset = () => { btn.disabled = false; btn.textContent = '取消'; };
+    btn.textContent = '處理中…';
+    const reset = () => { btn.disabled = false; btn.textContent = txt; };
     google.script.run
       .withSuccessHandler(r => {
         if (r && r.code === 'late') {
@@ -1184,7 +1271,7 @@ if (!(window.google && google.script && google.script.run)) {
           return;
         }
         if (!(r && r.ok)) { reset(); $('#m-msg').textContent = (r && r.msg) || '取消失敗，請再試一次。'; return; }
-        $('#m-msg').textContent = label + ' 已取消，' + (r.refunded ? '堂數已退回' : '這堂照扣') + '，目前剩 ' + r.left + ' 堂。';
+        $('#m-msg').textContent = r.withdrawn ? '已撤回改期申請，原本那堂照常上課。' : label + ' 已取消，' + (r.refunded ? '堂數已退回' : '這堂照扣') + '，目前剩 ' + r.left + ' 堂。';
         const seen = getSeen(cred.phone) || {};
         seen['L|' + u.date + '|' + u.time] = r.refunded ? '取消-退堂' : '取消-扣堂'; // 自己取消的不算新消息
         setSeen(cred.phone, seen);
