@@ -302,7 +302,7 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
           <p class="r-cancel"></p>
           <p class="r-refund"></p>
         </div>
-        <label class="agree"><input type="checkbox" id="b-agree"><span>我已了解並同意上課規則</span></label>
+        <label class="agree"><input type="checkbox" id="b-agree"><span>我已了解並同意上課規則與 <button type="button" class="linkbtn" data-privacy>個資使用說明</button></span></label>
         <p class="err" id="b-err"></p>
         <button class="primary" id="b-send" type="submit">送出購買</button>
       </form>
@@ -365,7 +365,19 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
     </div>
   </section>
 </main>
-<footer class="site-foot wrap">有問題歡迎傳訊息到 LINE 官方帳號 <a class="line-link" href="https://line.me/R/ti/p/@624laiaf" target="_blank" rel="noopener"><span class="line-id">@624laiaf</span></a></footer>
+<footer class="site-foot wrap">有問題歡迎傳訊息到 LINE 官方帳號 <a class="line-link" href="https://line.me/R/ti/p/@624laiaf" target="_blank" rel="noopener"><span class="line-id">@624laiaf</span></a>
+  <span class="foot-sep">・</span><button type="button" class="linkbtn" data-privacy>個資使用說明</button></footer>
+<dialog id="privacy" aria-labelledby="pv-title">
+  <h2 id="pv-title">個資使用說明</h2>
+  <ol>
+    <li><b>收集的資料</b>：姓名或稱呼、手機號碼或帳號、密碼、程度與學習目標、家長聯絡方式（未成年才需要）、轉帳後五碼，以及綁定的 LINE 帳號。</li>
+    <li><b>用途</b>：只用來安排課程、確認付款、上課提醒與聯絡，不會用於其他用途。</li>
+    <li><b>保存與分享</b>：資料存在老師的 Google 帳號裡，只有老師看得到，不會提供或販售給任何第三方。</li>
+    <li><b>保存期間</b>：上課期間及最後一堂課後 1 年，之後可以請老師刪除。</li>
+    <li><b>你的權利</b>：你可以隨時透過官方 LINE <span class="line-id">@624laiaf</span> 請老師查詢、修改或刪除你的資料。</li>
+  </ol>
+  <button type="button" class="primary" data-pv-close>我知道了</button>
+</dialog>
 
 <style>
 .card{background:var(--card);border:1.5px solid var(--line);padding:20px;margin:20px 0 40px;max-width:640px}
@@ -427,6 +439,14 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
 .linkbtn{background:none;border:0;padding:0;color:var(--red);text-decoration:underline;cursor:pointer;font-size:13px}
 .site-foot{font-size:13px;color:var(--mute);padding-bottom:32px}
 .site-foot a{color:var(--red);font-weight:700}
+.site-foot .linkbtn{font-size:13px;color:var(--mute)}
+.foot-sep{margin:0 6px}
+#privacy{max-width:min(560px,calc(100vw - 32px));border:0;border-top:6px solid var(--red);background:var(--card);color:var(--ink);padding:24px}
+#privacy::backdrop{background:rgba(0,0,0,.6)}
+#privacy h2{font:700 22px Oswald,"Noto Sans TC",sans-serif;margin:0 0 12px}
+#privacy ol{margin:0 0 8px;padding-left:1.3em;font-size:15px}
+#privacy li{margin:8px 0}
+.agree .linkbtn{font-size:inherit}
 </style>
 
 <style>
@@ -1207,6 +1227,10 @@ if (!(window.google && google.script && google.script.run)) {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeForm(); });
   $('#reload').addEventListener('click', load);
   fillAuth();
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-privacy]')) { e.preventDefault(); const d = $('#privacy'); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
+    if (e.target.closest('[data-pv-close]') || e.target.id === 'privacy') { const d = $('#privacy'); if (d.close) d.close(); else d.removeAttribute('open'); }
+  });
   (() => {
     const h = location.hash.slice(1);
     if (['about', 'buy', 'me'].indexOf(h) >= 0) go(h);
