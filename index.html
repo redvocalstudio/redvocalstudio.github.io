@@ -382,6 +382,7 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
         <div class="stat"><b id="m-left"></b><span>剩餘堂數</span></div>
         <p id="m-exp" class="hint"></p>
         <p id="m-unpaid" class="hint"></p>
+        <p class="offer" id="m-offer" hidden></p>
         <button class="primary" type="button" id="m-buy">購買堂數</button>
         <div id="m-line"></div>
         <h3>我的課</h3>
@@ -424,6 +425,9 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
 .plan span{display:block;font-size:13px;color:var(--mute);font-weight:400}
 .plan .save{color:var(--red);font-weight:700}
 .plan .desc{color:var(--ink);margin-top:6px}
+.plan s{font-size:14px;color:var(--mute);margin-right:6px}
+.plan .until{color:var(--red);font-weight:700}
+.offer{border-left:4px solid var(--red);background:var(--bg);padding:10px 14px;margin:12px 0 0;font-size:15px}
 .plan .tag{position:absolute;top:0;right:0;background:var(--red);color:#fff;font:700 12px/1 "Noto Sans TC",sans-serif;padding:6px 8px}
 @media(max-width:560px){
   .plans{grid-template-columns:1fr}
@@ -433,6 +437,8 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
   .plan .per{grid-column:2;grid-row:2}
   .plan .save{grid-column:3;grid-row:2}
   .plan .desc{grid-column:2 / -1;grid-row:3;margin-top:2px}
+  .plan .until{grid-column:2 / -1;grid-row:4}
+  .plan.deal{padding-top:26px}
 }
 .rules{border-top:1.5px solid var(--line);margin-top:20px;padding-top:6px;font-size:14px;color:var(--mute)}
 .rules p{margin:6px 0}
@@ -766,24 +772,37 @@ if (!(window.google && google.script && google.script.run)) {
       $$('.line-id').forEach(s => { s.textContent = i.line.id; });
       $$('.line-qr').forEach(q => { q.src = i.line.qr; });
     }
+    renderPlans();
+  }
+
+  /* 方案卡；offer＝體驗生優惠（登入後後端才會給） */
+  let offer = null;
+  function setOffer(t) { offer = t || null; if (info) renderPlans(); }
+  function renderPlans() {
+    const i = info, was = radio('plan');
     const box = $('#plans');
     box.textContent = '';
     const hot = i.plans.findIndex(p => p.hot), one = i.plans.find(p => p.n === 1);
     i.plans.forEach((p, k) => {
-      const lab = el('label', p.hot ? 'plan hot' : 'plan');
+      const deal = offer && offer.n === p.n ? offer : null, price = deal ? deal.price : p.price;
+      const lab = el('label', deal ? 'plan deal' : 'plan');
       const inp = el('input');
       inp.type = 'radio'; inp.name = 'plan'; inp.value = p.n;
-      if (k === (hot >= 0 ? hot : Math.min(1, i.plans.length - 1))) inp.checked = true;
+      if (was ? String(p.n) === was : k === (hot >= 0 ? hot : Math.min(1, i.plans.length - 1))) inp.checked = true;
       lab.appendChild(inp);
       const b = el('b', null, String(p.n));
       b.appendChild(el('small', null, '堂'));
       lab.appendChild(b);
-      lab.appendChild(el('em', null, money(p.price)));
-      lab.appendChild(el('span', 'per', '每堂 ' + money(Math.round(p.price / p.n))));
-      const save = one ? one.price * p.n - p.price : 0;
+      const em = el('em');
+      if (deal) { const old = el('s', null, money(p.price)); old.setAttribute('aria-label', '原價 ' + money(p.price)); em.appendChild(old); }
+      em.appendChild(document.createTextNode(money(price)));
+      lab.appendChild(em);
+      lab.appendChild(el('span', 'per', '每堂 ' + money(Math.round(price / p.n))));
+      const save = one ? one.price * p.n - price : 0;
       if (save > 0) lab.appendChild(el('span', 'save', '省 ' + money(save)));
       if (p.desc) lab.appendChild(el('span', 'desc', p.desc));
-      if (p.hot) lab.appendChild(el('i', 'tag', p.hot));
+      if (deal) lab.appendChild(el('span', 'until', '優惠到 ' + deal.until));
+      if (deal || p.hot) lab.appendChild(el('i', 'tag', deal ? '體驗生優惠' : p.hot));
       box.appendChild(lab);
     });
   }
@@ -1009,6 +1028,7 @@ if (!(window.google && google.script && google.script.run)) {
   function fillProfile(r, cred) {
     const p = r.profile || {};
     buyAs = cred.phone;
+    setOffer(r.trial);
     $('#b-name').value = r.name || '';
     $('#b-phone').value = cred.phone;
     $('#b-pin').value = cred.pin;
@@ -1035,6 +1055,7 @@ if (!(window.google && google.script && google.script.run)) {
   }
   function clearProfile() {
     buyAs = '';
+    setOffer(null);
     ['#b-name', '#b-phone', '#b-pin', '#b-level', '#b-source', '#b-parent', '#b-last5', '#b-note', '#bl-phone', '#bl-pin'].forEach(k => { $(k).value = ''; });
     $$('#b-goals input').forEach(c => { c.checked = false; });
     $('#b-agree').checked = false;
@@ -1123,7 +1144,10 @@ if (!(window.google && google.script && google.script.run)) {
     msg.textContent = '檢查中…';
     google.script.run
       .withSuccessHandler(r => {
-        if (r && r.ok) {
+        if (r && r.ok && offer && String(offer.n) === radio('plan') && r.off <= offer.off) {
+          $('#b-coupon').value = '';
+          msg.textContent = '體驗生優惠比較划算，已經幫你用優惠價 ' + money(offer.price) + '（不能和優惠碼一起用）。';
+        } else if (r && r.ok) {
           msg.className = 'hint cp-ok';
           msg.textContent = '✅ 已套用 ' + r.code + '：折 ' + money(r.off) + '，應付 ' + money(r.pay) + (r.newOnly ? '（新生優惠）' : '');
         } else {
@@ -1146,7 +1170,8 @@ if (!(window.google && google.script && google.script.run)) {
       pin: $('#b-pin').value.trim(), level: $('#b-level').value,
       goals: $$('#b-goals input:checked').map(c => c.value), source: $('#b-source').value,
       parent: $('#b-parent').value.trim(), last5: $('#b-last5').value.trim(),
-      note: $('#b-note').value.trim(), agree: $('#b-agree').checked, coupon: $('#b-coupon').value.trim()
+      note: $('#b-note').value.trim(), agree: $('#b-agree').checked, coupon: $('#b-coupon').value.trim(),
+      trial: !!offer && String(offer.n) === radio('plan')
     };
     if (!f.plan) { $('#b-err').textContent = '請選擇堂數方案。'; return; }
     if (!f.name || !f.phone || !f.pin || !f.level) { if (buyAs) showInfoBox(true); $('#b-err').textContent = '請填寫所有標示 * 的欄位。'; return; }
@@ -1159,11 +1184,16 @@ if (!(window.google && google.script && google.script.run)) {
       .withSuccessHandler(r => {
         $('#b-send').disabled = false;
         $('#b-send').textContent = '送出購買';
-        if (!(r && r.ok)) { $('#b-err').textContent = (r && r.msg) || '送出失敗，請再試一次。'; return; }
+        if (!(r && r.ok)) {
+          $('#b-err').textContent = (r && r.msg) || '送出失敗，請再試一次。';
+          if (r && r.code === 'trial') { if (lastMe) lastMe.r.trial = null; setOffer(null); $('#m-offer').hidden = true; }
+          return;
+        }
         store.set('red-phone', f.phone);
         const p = r.pay;
+        setOffer(null);
         $('#b-due').textContent = p.n + ' 堂，請於 ' + p.hours + ' 小時內付款 ' + money(p.amount) +
-          (p.coupon ? '（已用優惠碼 ' + p.coupon + '，原價 ' + money(p.original) + '）' : '');
+          (p.coupon ? (p.trial ? '（' : '（已用優惠碼 ') + p.coupon + '，原價 ' + money(p.original) + '）' : '');
         $('#b-idNote').hidden = /^[\d\s\-()+]+$/.test(f.phone);
         const box = $('#b-detail');
         box.textContent = '';
@@ -1177,6 +1207,7 @@ if (!(window.google && google.script && google.script.run)) {
         $('#bl-box').hidden = true;
         $('#b-hello').hidden = true;
         if (lastMe && lastMe.cred.phone === f.phone) {
+          lastMe.r.trial = null;
           lastMe.r.name = f.name;
           lastMe.r.profile = { level: f.level, goals: f.goals, source: f.source, parent: f.parent };
           $('#meOut').hidden = true;
@@ -1295,7 +1326,7 @@ if (!(window.google && google.script && google.script.run)) {
     buys.forEach(b => {
       const row = el('div', 'buy');
       row.appendChild(el('b', null, b.time + '　' + b.n + ' 堂 ' + money(b.amount)));
-      const cpTxt = b.coupon ? '　優惠碼 ' + b.coupon : '';
+      const cpTxt = b.coupon ? (b.coupon === '體驗生優惠' ? '　' : '　優惠碼 ') + b.coupon : '';
       const st = b.status === 'paid' ? '✅ 已開通' + (b.exp ? '，期限到 ' + b.exp : '')
         : b.status === 'refunded' ? '已退費'
         : b.status === 'cancelled' ? '已取消（超過付款期限）。如果你已經轉帳，請傳 LINE 告訴老師。'
@@ -1314,6 +1345,8 @@ if (!(window.google && google.script && google.script.run)) {
   function showMe(r, cred) {
     lastMe = { r: r, cred: cred };
     $('#m-left').textContent = r.left;
+    $('#m-offer').hidden = !r.trial;
+    if (r.trial) $('#m-offer').textContent = '🎁 體驗生優惠：購買 ' + r.trial.n + ' 堂 ' + money(r.trial.price) + '（原價 ' + money(r.trial.original) + '），到 ' + r.trial.until + ' 為止。';
     $('#m-exp').textContent = r.exp ? (r.name + '，最近一批堂數的期限到 ' + r.exp + '。') : r.name + '，目前沒有可用的堂數。';
     $('#m-unpaid').textContent = r.unpaid ? '有 ' + r.unpaid + ' 筆購買付款確認中，付款資訊在下方「購買紀錄」。' : '';
     showNews(r, cred.phone);
