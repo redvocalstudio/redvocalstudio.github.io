@@ -419,6 +419,18 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
 .plan b small{font:500 15px "Noto Sans TC",sans-serif;margin-left:4px}
 .plan em{display:block;font-style:normal;font:500 20px Oswald,sans-serif;color:var(--red);margin-top:8px}
 .plan span{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.plan .save{color:var(--red);font-weight:700}
+.plan .desc{color:var(--ink);margin-top:6px}
+.plan .tag{position:absolute;top:0;right:0;background:var(--red);color:#fff;font:700 12px/1 "Noto Sans TC",sans-serif;padding:6px 8px}
+@media(max-width:560px){
+  .plans{grid-template-columns:1fr}
+  .plan{display:grid;grid-template-columns:72px 1fr auto;column-gap:12px;align-items:baseline}
+  .plan b{grid-column:1;grid-row:1 / span 2}
+  .plan em{grid-column:2;grid-row:1;margin-top:0}
+  .plan .per{grid-column:2;grid-row:2}
+  .plan .save{grid-column:3;grid-row:2}
+  .plan .desc{grid-column:2 / -1;grid-row:3;margin-top:2px}
+}
 .rules{border-top:1.5px solid var(--line);margin-top:20px;padding-top:6px;font-size:14px;color:var(--mute)}
 .rules p{margin:6px 0}
 .rules b{color:var(--ink)}
@@ -753,17 +765,22 @@ if (!(window.google && google.script && google.script.run)) {
     }
     const box = $('#plans');
     box.textContent = '';
+    const hot = i.plans.findIndex(p => p.hot), one = i.plans.find(p => p.n === 1);
     i.plans.forEach((p, k) => {
-      const lab = el('label', 'plan');
+      const lab = el('label', p.hot ? 'plan hot' : 'plan');
       const inp = el('input');
       inp.type = 'radio'; inp.name = 'plan'; inp.value = p.n;
-      if (k === 1 || (i.plans.length === 1)) inp.checked = true;
+      if (k === (hot >= 0 ? hot : Math.min(1, i.plans.length - 1))) inp.checked = true;
       lab.appendChild(inp);
       const b = el('b', null, String(p.n));
       b.appendChild(el('small', null, '堂'));
       lab.appendChild(b);
       lab.appendChild(el('em', null, money(p.price)));
-      lab.appendChild(el('span', null, p.n > 1 ? '平均每堂 ' + money(Math.round(p.price / p.n)) : '單堂體驗'));
+      lab.appendChild(el('span', 'per', '每堂 ' + money(Math.round(p.price / p.n))));
+      const save = one ? one.price * p.n - p.price : 0;
+      if (save > 0) lab.appendChild(el('span', 'save', '省 ' + money(save)));
+      if (p.desc) lab.appendChild(el('span', 'desc', p.desc));
+      if (p.hot) lab.appendChild(el('i', 'tag', p.hot));
       box.appendChild(lab);
     });
   }
