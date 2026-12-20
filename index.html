@@ -242,6 +242,25 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
     <div class="card">
       <h2 id="buyTitle">購買堂數</h2>
       <p class="lead" id="buyLead">選好方案、填資料並設定 4 位數密碼。付款後老師對帳開通，之後用「手機號碼或帳號＋密碼」預約上課。</p>
+      <details class="quick" id="bl-box">
+        <summary>買過課？登入帶入資料</summary>
+        <form id="blForm" novalidate>
+          <label for="bl-phone">手機號碼或帳號</label>
+          <input id="bl-phone" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20">
+          <label for="bl-pin">密碼</label>
+          <input id="bl-pin" inputmode="numeric" maxlength="4" autocomplete="off">
+          <p class="hint">忘記密碼？已綁定 LINE 的話，傳「忘記密碼」給官方帳號 <span class="line-id">@624laiaf</span> 就能查詢。</p>
+          <label class="agree remember"><input type="checkbox" id="bl-remember"><span>記住我（30 天內這台裝置不用再輸入密碼；共用的電腦請不要勾）</span></label>
+          <p class="err" id="bl-err" role="alert"></p>
+          <button class="ghost" id="bl-send" type="submit">帶入資料</button>
+        </form>
+      </details>
+      <div class="notice" id="b-hello" role="status" hidden>
+        <b id="b-helloName"></b>
+        <p id="b-helloTxt"></p>
+        <button type="button" id="b-edit" aria-expanded="false" aria-controls="b-info">修改資料</button>
+        <button type="button" id="b-notme">不是我</button>
+      </div>
       <form id="buyForm" novalidate>
         <div class="plans" id="plans"></div>
         <label for="b-coupon">優惠碼</label>
@@ -250,14 +269,17 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
           <button class="ghost" id="b-cpBtn" type="button">套用</button>
         </div>
         <p class="hint" id="b-cpMsg" role="status"></p>
+        <div id="b-info">
         <label for="b-name">姓名或稱呼 <i>*</i></label>
         <input id="b-name" autocomplete="name" maxlength="60">
+        <div id="b-idbox">
         <label for="b-phone">手機號碼或帳號 <i>*</i></label>
         <input id="b-phone" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="例如 0912345678 或 amy_sing">
         <p class="hint">預約時用來登入。不想留手機可以自訂帳號（4–20 字，英文、數字、底線、點，至少一個英文字母）；用帳號的話，請一定要加官方 LINE 並綁定，老師才聯絡得到你。</p>
         <label for="b-pin">設定 4 位數密碼 <i>*</i></label>
         <input id="b-pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="預約時要輸入，請記好">
         <p class="hint">之前買過的話，請輸入原本的密碼。</p>
+        </div>
         <label for="b-level">程度 <i>*</i></label>
         <select id="b-level">
           <option value="">請選擇</option>
@@ -286,6 +308,7 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
         </select>
         <label for="b-parent">家長聯絡方式</label>
         <input id="b-parent" maxlength="100" placeholder="未滿 18 歲請填家長的電話或 LINE">
+        </div>
         <fieldset>
           <legend>付款方式：銀行轉帳</legend>
           <div class="paybox" id="b-bank">
@@ -356,6 +379,7 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
         <div class="stat"><b id="m-left"></b><span>剩餘堂數</span></div>
         <p id="m-exp" class="hint"></p>
         <p id="m-unpaid" class="hint"></p>
+        <button class="primary" type="button" id="m-buy">購買堂數</button>
         <div id="m-line"></div>
         <h3>我的課</h3>
         <p class="notice" id="m-msg" role="status"></p>
@@ -441,6 +465,15 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
 .credbox{border:1.5px solid var(--ink);padding:14px 14px 10px;margin:14px 0}
 .credbox .due{margin:0 0 6px;font-weight:700}
 .credbox .hint{margin:8px 0 0}
+.quick{border:1.5px solid var(--line);background:var(--bg);margin:0 0 18px}
+.quick[open]{border-color:var(--red)}
+.quick summary{cursor:pointer;padding:14px;font-weight:700;color:var(--red)}
+.quick form{padding:0 14px 14px}
+.quick form label:first-child{margin-top:0}
+.quick .ghost{width:100%;margin-top:12px}
+#b-hello{background:var(--bg);margin:0 0 18px}
+#b-hello p{margin:2px 0 4px}
+#b-hello button{margin-right:18px;min-height:40px}
 #buyDone .act{flex-wrap:wrap}
 #buyDone .act .ghost{flex:1}
 .remember span{font-size:14px;color:var(--mute)}
@@ -621,11 +654,21 @@ if (!(window.google && google.script && google.script.run)) {
   const setAuth = (phone, pin) => store.set('red-auth', JSON.stringify({ phone: phone, pin: pin, exp: Date.now() + AUTH_DAYS * 864e5 }));
   const clearAuth = () => { try { localStorage.removeItem('red-auth'); } catch (e) {} };
   const rememberIf = (box, phone, pin) => { if (box.checked) setAuth(phone, pin); else if (getAuth()) clearAuth(); };
+  /* 登出：三個地方的登入一起清掉 */
+  function logout() {
+    clearAuth();
+    lastMe = null;
+    ['#m-pin', '#pin', '#bl-pin'].forEach(k => { $(k).value = ''; });
+    ['#m-remember', '#remember', '#bl-remember'].forEach(k => { $(k).checked = false; });
+    $('#meOut').hidden = true;
+    if (buyAs) clearProfile();
+  }
   function fillAuth() {
     const a = getAuth();
     if (!a) return;
     $('#m-phone').value = a.phone; $('#m-pin').value = a.pin; $('#m-remember').checked = true;
     $('#phone').value = a.phone; $('#pin').value = a.pin; $('#remember').checked = true;
+    $('#bl-phone').value = a.phone; $('#bl-pin').value = a.pin; $('#bl-remember').checked = true;
   }
 
   /* 加到行事曆：Google 行事曆連結＋iPhone 用的 .ics */
@@ -676,6 +719,7 @@ if (!(window.google && google.script && google.script.run)) {
     closeForm();
     if (tab === 'me' && !$('#m-phone').value) $('#m-phone').value = store.get('red-phone');
     if (tab === 'me' && getAuth() && $('#meOut').hidden && !$('#m-send').disabled) $('#meForm').requestSubmit();
+    if (tab === 'buy') autoProfile();
     window.scrollTo(0, 0);
   }
   $$('.tab').forEach(t => t.addEventListener('click', () => go(t.dataset.tab)));
@@ -936,18 +980,119 @@ if (!(window.google && google.script && google.script.run)) {
     box.appendChild(q);
   }
 
-  /* ----- 再次購買：回到表單，保留姓名和帳號 ----- */
-  $('#b-again').addEventListener('click', () => {
-    ['#b-pin', '#b-coupon', '#b-last5', '#b-note'].forEach(k => { $(k).value = ''; });
-    $('#b-agree').checked = false;
-    $('#b-cpMsg').textContent = '';
+  /* ----- 登入帶入：買過的學生不用重填基本資料 ----- */
+  let lastMe = null;   // 這次開網頁已登入的帳號 { r, cred }
+  let buyAs = '';      // 購買表單目前帶入的是哪個帳號
+  let autoTried = false;
+  const LEAD = $('#buyLead').textContent;
+
+  function fillProfile(r, cred) {
+    const p = r.profile || {};
+    buyAs = cred.phone;
+    $('#b-name').value = r.name || '';
+    $('#b-phone').value = cred.phone;
+    $('#b-pin').value = cred.pin;
+    $('#b-level').value = p.level || '';
+    $('#b-source').value = p.source || '';
+    $('#b-parent').value = p.parent || '';
+    $$('#b-goals input').forEach(c => { c.checked = (p.goals || []).indexOf(c.value) >= 0; });
+    const full = !!($('#b-name').value && $('#b-level').value); // 必填都有才收起來
+    $('#b-helloName').textContent = '👋 ' + (r.name || cred.phone) + '，歡迎回來';
+    $('#b-helloTxt').textContent = full ? '資料已經帶入，選好堂數就能送出。' : '資料已經帶入，請補上還沒填的欄位。';
+    $('#buyLead').textContent = '選好堂數、同意規則就能送出。付款後老師對帳開通。';
+    $('#b-idbox').hidden = true;
+    showInfoBox(!full);
+    $('#b-hello').hidden = false;
+    $('#bl-box').hidden = true;
+    $('#bl-err').textContent = '';
     $('#b-err').textContent = '';
+    if ($('#b-coupon').value.trim() && $('#b-cpMsg').textContent) applyCoupon();
+  }
+  function showInfoBox(on) {
+    $('#b-info').hidden = !on;
+    $('#b-edit').setAttribute('aria-expanded', String(on));
+    $('#b-edit').textContent = on ? '收起資料' : '修改資料';
+  }
+  function clearProfile() {
+    buyAs = '';
+    ['#b-name', '#b-phone', '#b-pin', '#b-level', '#b-source', '#b-parent', '#b-last5', '#b-note', '#bl-phone', '#bl-pin'].forEach(k => { $(k).value = ''; });
+    $$('#b-goals input').forEach(c => { c.checked = false; });
+    $('#b-agree').checked = false;
+    $('#buyLead').textContent = LEAD;
+    $('#b-idbox').hidden = false;
+    $('#b-info').hidden = false;
+    $('#b-hello').hidden = true;
+    $('#bl-box').hidden = false;
+    backToForm();
+  }
+  function backToForm() {
     $('#buyDone').hidden = true;
     $('#buyForm').hidden = false;
     $('#buyLead').hidden = false;
     $('#buyTitle').hidden = false;
-    window.scrollTo(0, 0);
+    $('#b-hello').hidden = !buyAs;
+    $('#bl-box').hidden = !!buyAs;
+  }
+  function buyLogin(cred, auto) {
+    const btn = $('#bl-send');
+    btn.disabled = true;
+    btn.textContent = '帶入中…';
+    const reset = () => { btn.disabled = false; btn.textContent = '帶入資料'; };
+    google.script.run
+      .withSuccessHandler(r => {
+        reset();
+        // 自動帶入時，學生如果已經開始填、已登出或已經帶入，就不要蓋掉
+        if (auto && (buyAs || !getAuth() || ['#b-name', '#b-phone', '#b-pin'].some(k => $(k).value))) return;
+        if (!(r && r.ok)) {
+          $('#bl-box').open = true;
+          $('#bl-err').textContent = r && r.code === 'nobuy' ? '找不到這個帳號的購買紀錄，第一次購買請直接填下面的表單。' : (r && r.msg) || '登入失敗，請再試一次。';
+          return;
+        }
+        store.set('red-phone', cred.phone);
+        if (!auto) { rememberIf($('#bl-remember'), cred.phone, cred.pin); fillAuth(); }
+        lastMe = { r: r, cred: cred };
+        fillProfile(r, cred);
+      })
+      .withFailureHandler(() => {
+        reset();
+        if (!auto) $('#bl-err').textContent = '連線失敗，請再試一次。';
+      })
+      .myAccount(cred);
+  }
+  /* 打開購買頁：已登入或記住我的話直接帶入 */
+  function autoProfile() {
+    if ($('#buyForm').hidden || $('#bl-send').disabled) return;
+    if (lastMe) { if (buyAs !== lastMe.cred.phone && (buyAs || !$('#b-name').value)) fillProfile(lastMe.r, lastMe.cred); return; }
+    const a = getAuth();
+    if (a && !buyAs && !autoTried) { autoTried = true; buyLogin({ phone: a.phone, pin: a.pin }, true); }
+  }
+  $('#blForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const cred = { phone: $('#bl-phone').value.trim(), pin: $('#bl-pin').value.trim() };
+    if (!cred.phone || !cred.pin) { $('#bl-err').textContent = '請輸入手機號碼（或帳號）和密碼。'; return; }
+    $('#bl-err').textContent = '';
+    buyLogin(cred, false);
   });
+  $('#bl-box').addEventListener('toggle', () => { if ($('#bl-box').open && !$('#bl-phone').value) $('#bl-phone').value = store.get('red-phone'); });
+  $('#b-edit').addEventListener('click', () => showInfoBox($('#b-info').hidden));
+  $('#b-notme').addEventListener('click', () => { store.set('red-phone', ''); $('#m-phone').value = ''; $('#phone').value = ''; logout(); });
+  $('#m-buy').addEventListener('click', () => {
+    if (!lastMe) { go('buy'); return; }
+    if ($('#buyForm').hidden) newOrder();
+    fillProfile(lastMe.r, lastMe.cred);
+    go('buy');
+  });
+
+  /* ----- 再次購買：回到表單，保留基本資料 ----- */
+  function newOrder() {
+    if (!buyAs) $('#b-pin').value = '';
+    ['#b-coupon', '#b-last5', '#b-note'].forEach(k => { $(k).value = ''; });
+    $('#b-agree').checked = false;
+    $('#b-cpMsg').textContent = '';
+    $('#b-err').textContent = '';
+    backToForm();
+  }
+  $('#b-again').addEventListener('click', () => { newOrder(); window.scrollTo(0, 0); });
 
   /* ----- 優惠碼 ----- */
   function applyCoupon() {
@@ -984,7 +1129,7 @@ if (!(window.google && google.script && google.script.run)) {
       note: $('#b-note').value.trim(), agree: $('#b-agree').checked, coupon: $('#b-coupon').value.trim()
     };
     if (!f.plan) { $('#b-err').textContent = '請選擇堂數方案。'; return; }
-    if (!f.name || !f.phone || !f.pin || !f.level) { $('#b-err').textContent = '請填寫所有標示 * 的欄位。'; return; }
+    if (!f.name || !f.phone || !f.pin || !f.level) { if (buyAs) showInfoBox(true); $('#b-err').textContent = '請填寫所有標示 * 的欄位。'; return; }
     if (!/^\d{4}$/.test(f.pin)) { $('#b-err').textContent = '密碼請設定 4 位數字。'; return; }
     if (!f.agree) { $('#b-err').textContent = '請先勾選同意上課規則。'; return; }
     $('#b-err').textContent = '';
@@ -1009,6 +1154,14 @@ if (!(window.google && google.script && google.script.run)) {
         cred.appendChild(payRow(/^[\d\s\-()+]+$/.test(f.phone) ? '手機' : '帳號', f.phone));
         cred.appendChild(payRow('密碼', f.pin));
         $('#buyForm').hidden = true;
+        $('#bl-box').hidden = true;
+        $('#b-hello').hidden = true;
+        if (lastMe && lastMe.cred.phone === f.phone) {
+          lastMe.r.name = f.name;
+          lastMe.r.profile = { level: f.level, goals: f.goals, source: f.source, parent: f.parent };
+          $('#meOut').hidden = true;
+          if (!$('#m-pin').value) { $('#m-phone').value = f.phone; $('#m-pin').value = f.pin; }
+        }
         $('#buyLead').hidden = true;
         $('#buyTitle').hidden = true;
         $('#buyDone').hidden = false;
@@ -1139,6 +1292,7 @@ if (!(window.google && google.script && google.script.run)) {
   }
 
   function showMe(r, cred) {
+    lastMe = { r: r, cred: cred };
     $('#m-left').textContent = r.left;
     $('#m-exp').textContent = r.exp ? (r.name + '，最近一批堂數的期限到 ' + r.exp + '。') : r.name + '，目前沒有可用的堂數。';
     $('#m-unpaid').textContent = r.unpaid ? '有 ' + r.unpaid + ' 筆購買付款確認中，付款資訊在下方「購買紀錄」。' : '';
@@ -1187,12 +1341,7 @@ if (!(window.google && google.script && google.script.run)) {
       who.appendChild(document.createTextNode('這台裝置已記住你的登入。 '));
       const out = el('button', 'linkbtn', '登出並忘記這台裝置');
       out.type = 'button';
-      out.addEventListener('click', () => {
-        clearAuth();
-        ['#m-pin', '#pin'].forEach(k => { $(k).value = ''; });
-        $('#m-remember').checked = false; $('#remember').checked = false;
-        $('#meOut').hidden = true;
-      });
+      out.addEventListener('click', logout);
       who.appendChild(out);
     }
     $('#meOut').hidden = false;
