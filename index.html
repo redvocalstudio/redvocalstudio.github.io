@@ -4,6 +4,8 @@
 <base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#1b1b1b">
 <title>Red 歌唱課預約</title>
 <meta name="description" content="Red 歌唱課｜一對一・每堂 60 分鐘・線上購買堂數與預約上課">
 <meta property="og:title" content="Red 歌唱課預約">
@@ -17,14 +19,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#e9e8e5; --card:#f7f6f4; --ink:#1b1b1b; --mute:#6a6a6a; --line:#c9c7c2;
-  --red:#c8201a; --red-ink:#fff; --pend:#d9d6d0; --full:#3a3a3a; --full-ink:#bdbdbd;
+:root{ /* 固定深色，不跟著裝置的淺色設定變 */
+  color-scheme:dark;
+  --bg:#141414; --card:#1f1f1f; --ink:#ececec; --mute:#9a9a9a; --line:#353535;
+  --red:#e0352c; --red-ink:#fff; --pend:#2c2c2c; --full:#0d0d0d; --full-ink:#5e5e5e;
 }
-@media (prefers-color-scheme:dark){
-  :root{--bg:#141414; --card:#1f1f1f; --ink:#ececec; --mute:#9a9a9a; --line:#353535;
-    --red:#e0352c; --pend:#2c2c2c; --full:#0d0d0d; --full-ink:#5e5e5e;}
-}
+html{background:var(--bg)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
