@@ -117,8 +117,10 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 32px}
 .fit li{margin:6px 0}
 .steps{margin:0;padding:0;list-style:none;counter-reset:st}
-.steps li{counter-increment:st;display:flex;gap:12px;align-items:baseline;margin:8px 0}
+.steps li{counter-increment:st;display:flex;gap:12px;align-items:baseline;margin:0 0 14px}
 .steps li::before{content:counter(st);font:700 20px Oswald,sans-serif;color:var(--red);min-width:18px}
+.steps b{display:block}
+.steps span{display:block;margin-top:2px;font-size:15px;color:var(--mute)}
 .faq details{background:var(--card);border-left:4px solid var(--line);margin:0 0 8px}
 .faq details[open]{border-left-color:var(--red)}
 .faq summary{cursor:pointer;padding:14px 16px;font-weight:500;list-style:none;display:flex;justify-content:space-between;gap:12px}
@@ -179,10 +181,10 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
       <div>
         <h3>一堂課怎麼進行</h3>
         <ol class="steps">
-          <li>暖身與發聲練習</li>
-          <li>針對你的問題做技巧訓練</li>
-          <li>用你想練的歌實際應用</li>
-          <li>給你回家的練習重點</li>
+          <li><div><b>暖身與發聲練習</b><span>理解身體怎麼運作，打開你的聲音。</span></div></li>
+          <li><div><b>針對你的問題做技巧訓練</b><span>不用先背理論，直接從你想解決的地方開始。</span></div></li>
+          <li><div><b>用你想練的歌實際應用</b><span>從你想唱的歌裡學會技巧，變成你的武器。</span></div></li>
+          <li><div><b>給你回家的練習重點</b><span>課後給你一份筆記，寫下練習方向和下一步目標。</span></div></li>
         </ol>
         <p class="hint">每堂 60 分鐘・實體或線上</p>
       </div>
