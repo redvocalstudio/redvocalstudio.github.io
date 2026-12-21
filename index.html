@@ -775,16 +775,22 @@ if (!(window.google && google.script && google.script.run)) {
     renderPlans();
   }
 
-  /* 方案卡；offer＝體驗生優惠（登入後後端才會給） */
-  let offer = null;
-  function setOffer(t) { offer = t || null; if (info) renderPlans(); }
+  /* 方案卡；offers＝體驗生優惠、永久優惠價（登入後後端才會給） */
+  let offers = [];
+  function setOffer(r) {
+    offers = [];
+    if (r && r.trial) offers.push(Object.assign({ label: '體驗生優惠', trial: true }, r.trial));
+    if (r && r.vip) r.vip.forEach(v => offers.push(Object.assign({ label: '永久優惠價', vip: true }, v)));
+    if (info) renderPlans();
+  }
+  const dealOf = n => offers.filter(o => String(o.n) === String(n)).sort((a, b) => a.price - b.price)[0] || null;
   function renderPlans() {
     const i = info, was = radio('plan');
     const box = $('#plans');
     box.textContent = '';
     const hot = i.plans.findIndex(p => p.hot), one = i.plans.find(p => p.n === 1);
     i.plans.forEach((p, k) => {
-      const deal = offer && offer.n === p.n ? offer : null, price = deal ? deal.price : p.price;
+      const deal = dealOf(p.n), price = deal ? deal.price : p.price;
       const lab = el('label', deal ? 'plan deal' : 'plan');
       const inp = el('input');
       inp.type = 'radio'; inp.name = 'plan'; inp.value = p.n;
@@ -801,8 +807,8 @@ if (!(window.google && google.script && google.script.run)) {
       const save = one ? one.price * p.n - price : 0;
       if (save > 0) lab.appendChild(el('span', 'save', '省 ' + money(save)));
       if (p.desc) lab.appendChild(el('span', 'desc', p.desc));
-      if (deal) lab.appendChild(el('span', 'until', '優惠到 ' + deal.until));
-      if (deal || p.hot) lab.appendChild(el('i', 'tag', deal ? '體驗生優惠' : p.hot));
+      if (deal && deal.until) lab.appendChild(el('span', 'until', '優惠到 ' + deal.until));
+      if (deal || p.hot) lab.appendChild(el('i', 'tag', deal ? deal.label : p.hot));
       box.appendChild(lab);
     });
   }
@@ -1028,7 +1034,7 @@ if (!(window.google && google.script && google.script.run)) {
   function fillProfile(r, cred) {
     const p = r.profile || {};
     buyAs = cred.phone;
-    setOffer(r.trial);
+    setOffer(r);
     $('#b-name').value = r.name || '';
     $('#b-phone').value = cred.phone;
     $('#b-pin').value = cred.pin;
@@ -1144,9 +1150,10 @@ if (!(window.google && google.script && google.script.run)) {
     msg.textContent = '檢查中…';
     google.script.run
       .withSuccessHandler(r => {
-        if (r && r.ok && offer && String(offer.n) === radio('plan') && r.off <= offer.off) {
+        const deal = dealOf(radio('plan'));
+        if (r && r.ok && deal && r.off <= deal.off) {
           $('#b-coupon').value = '';
-          msg.textContent = '體驗生優惠比較划算，已經幫你用優惠價 ' + money(offer.price) + '（不能和優惠碼一起用）。';
+          msg.textContent = deal.label + '比較划算，已經幫你用 ' + money(deal.price) + '（不能和優惠碼一起用）。';
         } else if (r && r.ok) {
           msg.className = 'hint cp-ok';
           msg.textContent = '✅ 已套用 ' + r.code + '：折 ' + money(r.off) + '，應付 ' + money(r.pay) + (r.newOnly ? '（新生優惠）' : '');
@@ -1165,13 +1172,14 @@ if (!(window.google && google.script && google.script.run)) {
   /* ----- 購買堂數 ----- */
   $('#buyForm').addEventListener('submit', e => {
     e.preventDefault();
+    const deal = dealOf(radio('plan'));
     const f = {
       plan: radio('plan'), name: $('#b-name').value.trim(), phone: $('#b-phone').value.trim(),
       pin: $('#b-pin').value.trim(), level: $('#b-level').value,
       goals: $$('#b-goals input:checked').map(c => c.value), source: $('#b-source').value,
       parent: $('#b-parent').value.trim(), last5: $('#b-last5').value.trim(),
       note: $('#b-note').value.trim(), agree: $('#b-agree').checked, coupon: $('#b-coupon').value.trim(),
-      trial: !!offer && String(offer.n) === radio('plan')
+      trial: !!(deal && deal.trial), vip: !!(deal && deal.vip)
     };
     if (!f.plan) { $('#b-err').textContent = '請選擇堂數方案。'; return; }
     if (!f.name || !f.phone || !f.pin || !f.level) { if (buyAs) showInfoBox(true); $('#b-err').textContent = '請填寫所有標示 * 的欄位。'; return; }
@@ -1186,12 +1194,12 @@ if (!(window.google && google.script && google.script.run)) {
         $('#b-send').textContent = '送出購買';
         if (!(r && r.ok)) {
           $('#b-err').textContent = (r && r.msg) || '送出失敗，請再試一次。';
-          if (r && r.code === 'trial') { if (lastMe) lastMe.r.trial = null; setOffer(null); $('#m-offer').hidden = true; }
+          if (r && r.code === 'trial') { if (lastMe) lastMe.r.trial = lastMe.r.vip = null; setOffer(null); $('#m-offer').hidden = true; }
           return;
         }
         store.set('red-phone', f.phone);
         const p = r.pay;
-        setOffer(null);
+        setOffer(lastMe && lastMe.cred.phone === f.phone ? { vip: lastMe.r.vip } : null); // 體驗生優惠只能用一次，永久優惠價留著
         $('#b-due').textContent = p.n + ' 堂，請於 ' + p.hours + ' 小時內付款 ' + money(p.amount) +
           (p.coupon ? (p.trial ? '（' : '（已用優惠碼 ') + p.coupon + '，原價 ' + money(p.original) + '）' : '');
         $('#b-idNote').hidden = /^[\d\s\-()+]+$/.test(f.phone);
@@ -1326,7 +1334,7 @@ if (!(window.google && google.script && google.script.run)) {
     buys.forEach(b => {
       const row = el('div', 'buy');
       row.appendChild(el('b', null, b.time + '　' + b.n + ' 堂 ' + money(b.amount)));
-      const cpTxt = b.coupon ? (b.coupon === '體驗生優惠' ? '　' : '　優惠碼 ') + b.coupon : '';
+      const cpTxt = b.coupon ? (b.coupon === '體驗生優惠' || b.coupon === '永久優惠價' ? '　' : '　優惠碼 ') + b.coupon : '';
       const st = b.status === 'paid' ? '✅ 已開通' + (b.exp ? '，期限到 ' + b.exp : '')
         : b.status === 'refunded' ? '已退費'
         : b.status === 'cancelled' ? '已取消（超過付款期限）。如果你已經轉帳，請傳 LINE 告訴老師。'
@@ -1345,7 +1353,8 @@ if (!(window.google && google.script && google.script.run)) {
   function showMe(r, cred) {
     lastMe = { r: r, cred: cred };
     $('#m-left').textContent = r.left;
-    $('#m-offer').hidden = !r.trial;
+    $('#m-offer').hidden = !r.trial && !r.vip;
+    if (r.vip) $('#m-offer').textContent = '⭐ 永久優惠價：' + r.vip.map(v => v.n + ' 堂 ' + money(v.price)).join('、') + '（限本人使用）';
     if (r.trial) $('#m-offer').textContent = '🎁 體驗生優惠：購買 ' + r.trial.n + ' 堂 ' + money(r.trial.price) + '（原價 ' + money(r.trial.original) + '），到 ' + r.trial.until + ' 為止。';
     $('#m-exp').textContent = r.exp ? (r.name + '，最近一批堂數的期限到 ' + r.exp + '。') : r.name + '，目前沒有可用的堂數。';
     $('#m-unpaid').textContent = r.unpaid ? '有 ' + r.unpaid + ' 筆購買付款確認中，付款資訊在下方「購買紀錄」。' : '';
