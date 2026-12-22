@@ -436,7 +436,7 @@ header .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-wrap:wrap;gap:1
 .plan s{font-size:14px;color:var(--mute);margin-right:6px}
 .plan .until{color:var(--red);font-weight:700}
 .offer{border-left:4px solid var(--red);background:var(--bg);padding:10px 14px;margin:12px 0 0;font-size:15px}
-.plan .tag{position:absolute;top:0;right:0;background:var(--red);color:#fff;font:700 12px/1 "Noto Sans TC",sans-serif;padding:6px 8px}
+.plan .tag{position:absolute;top:0;right:0;background:var(--red);color:#fff;font:700 12px/1 "Noto Sans TC",sans-serif;padding:6px 8px;max-width:calc(100% - 62px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:560px){
   .plans{grid-template-columns:1fr}
   .plan{display:grid;grid-template-columns:72px 1fr auto;column-gap:12px;align-items:baseline}
@@ -796,13 +796,17 @@ if (!(window.google && google.script && google.script.run)) {
     if (info) renderPlans();
   }
   const dealOf = n => offers.filter(o => String(o.n) === String(n)).sort((a, b) => a.price - b.price)[0] || null;
+  let cp = null;   // 已套用的優惠碼 { n, price, label }：只改那張方案卡的顯示，實付金額由後端算
+  let cpReq = 0;   // 優惠碼檢查編號，只認最後一次的結果
+  function setCp(c) { if (!c && !cp) return; cp = c; if (info) renderPlans(); }
   function renderPlans() {
     const i = info, was = radio('plan');
     const box = $('#plans');
+    const focused = box.contains(document.activeElement);
     box.textContent = '';
     const hot = i.plans.findIndex(p => p.hot), one = i.plans.find(p => p.n === 1);
     i.plans.forEach((p, k) => {
-      const deal = dealOf(p.n), price = deal ? deal.price : p.price;
+      const deal = cp && cp.n === String(p.n) ? cp : dealOf(p.n), price = deal ? deal.price : p.price;
       const lab = el('label', deal ? 'plan deal' : 'plan');
       const inp = el('input');
       inp.type = 'radio'; inp.name = 'plan'; inp.value = p.n;
@@ -823,6 +827,8 @@ if (!(window.google && google.script && google.script.run)) {
       if (deal || p.hot) lab.appendChild(el('i', 'tag', deal ? deal.label : p.hot));
       box.appendChild(lab);
     });
+    const on = focused && box.querySelector('input:checked');
+    if (on) on.focus(); // 重畫後把鍵盤焦點放回去
   }
 
   /* ----- 預約時段 ----- */
@@ -1147,7 +1153,7 @@ if (!(window.google && google.script && google.script.run)) {
     if (!buyAs) $('#b-pin').value = '';
     ['#b-coupon', '#b-last5', '#b-note'].forEach(k => { $(k).value = ''; });
     $('#b-agree').checked = false;
-    $('#b-cpMsg').textContent = '';
+    dropCoupon();
     $('#b-err').textContent = '';
     backToForm();
   }
@@ -1157,16 +1163,20 @@ if (!(window.google && google.script && google.script.run)) {
   function applyCoupon() {
     const code = $('#b-coupon').value.trim();
     const msg = $('#b-cpMsg');
+    const plan = radio('plan'), req = ++cpReq;
     msg.className = 'hint';
+    setCp(null);
     if (!code) { msg.textContent = ''; return; }
     msg.textContent = '檢查中…';
     google.script.run
       .withSuccessHandler(r => {
-        const deal = dealOf(radio('plan'));
+        if (req !== cpReq) return;
+        const deal = dealOf(plan);
         if (r && r.ok && deal && r.off <= deal.off) {
           $('#b-coupon').value = '';
           msg.textContent = deal.label + '比較划算，已經幫你用 ' + money(deal.price) + '（不能和優惠碼一起用）。';
         } else if (r && r.ok) {
+          setCp({ n: plan, price: r.pay, label: '優惠碼 ' + r.code });
           msg.className = 'hint cp-ok';
           msg.textContent = '✅ 已套用 ' + r.code + '：折 ' + money(r.off) + '，應付 ' + money(r.pay) + (r.newOnly ? '（新生優惠）' : '');
         } else {
@@ -1174,10 +1184,12 @@ if (!(window.google && google.script && google.script.run)) {
           msg.textContent = (r && r.msg) || '無法使用這個優惠碼。';
         }
       })
-      .withFailureHandler(() => { msg.textContent = '連線失敗，請再試一次。'; })
-      .checkCoupon({ code: code, plan: radio('plan'), phone: $('#b-phone').value.trim() });
+      .withFailureHandler(() => { if (req === cpReq) msg.textContent = '連線失敗，請再試一次。'; })
+      .checkCoupon({ code: code, plan: plan, phone: $('#b-phone').value.trim() });
   }
+  function dropCoupon() { cpReq++; $('#b-cpMsg').textContent = ''; setCp(null); }
   $('#b-cpBtn').addEventListener('click', applyCoupon);
+  $('#b-coupon').addEventListener('input', dropCoupon); // 改了優惠碼就先回原價，按「套用」再算
   $('#b-coupon').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); applyCoupon(); } });
   $('#plans').addEventListener('change', () => { if ($('#b-coupon').value.trim() && $('#b-cpMsg').textContent) applyCoupon(); });
 
@@ -1251,6 +1263,7 @@ if (!(window.google && google.script && google.script.run)) {
         if (!(r && r.ok)) {
           $('#b-err').textContent = (r && r.msg) || '送出失敗，請再試一次。';
           if (r && r.code === 'trial') { if (lastMe) lastMe.r.trial = lastMe.r.vip = null; setOffer(null); $('#m-offer').hidden = true; }
+          if (cp) applyCoupon(); // 優惠碼可能剛好用完，重新確認價格
           return;
         }
         store.set('red-phone', f.phone);
