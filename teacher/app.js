@@ -314,10 +314,10 @@
     var a = getAcct(st.account), h = '<div class="card"><h2>上課資料</h2>';
     if (a) h += '<div class="facts"><div>剩餘堂數<b>' + a.left + ' 堂</b></div><div>最近付款的方案<b>' + (a.plan ? a.plan + ' 堂' : '—') + '</b></div><div>到期日<b>' + (a.exp || '—') + '</b></div></div>' +
       (a.unpaid ? '<p class="muted">有 ' + a.unpaid + ' 筆購買還沒付款。</p>' : '');
-    if (st.account) return h + '<div class="muted">已連結帳號 ' + esc(st.account) + (a ? '' : '（目前沒有購買紀錄）') + '，學生在「我的堂數」看得到人格結果。 <button class="link" data-act="unlink">取消連結</button></div></div>';
+    if (st.account) return h + '<div class="muted">已連結帳號 ' + esc(st.account) + (a ? '' : '（目前沒有購買紀錄）') + '。 <button class="link" data-act="unlink">取消連結</button></div></div>';
     h += (st.contact ? '<p class="muted">測驗填的聯絡方式：' + esc(st.contact) + '</p>' : '');
     if (!accounts.length) return h + '<div class="muted">還沒有購課學生可以連結。</div></div>';
-    return h + '<label class="f" for="acctSel">連結購課帳號（連結後看得到堂數，學生也能在「我的堂數」看到人格結果）</label><div class="row"><select id="acctSel" style="width:auto;max-width:100%"><option value="">請選擇學生</option>' +
+    return h + '<label class="f" for="acctSel">連結購課帳號（連結後看得到堂數）</label><div class="row"><select id="acctSel" style="width:auto;max-width:100%"><option value="">請選擇學生</option>' +
       accounts.map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(x.name) + '（' + esc(x.id) + '）</option>'; }).join('') + '</select><button class="btn" data-act="linkAcct">連結</button></div></div>';
   }
   function moveInto(from, to) {
@@ -332,12 +332,12 @@
     var a = getAcct(id);
     if (!a) { toast('請先選擇學生'); return; }
     var other = db.students.filter(function (s) { return s !== st && s.account === id; })[0];
-    if (!confirm('把「' + st.name + '」連結到 ' + a.name + '（' + a.id + '）嗎？' + (other ? '\n這個帳號已經有紀錄，兩邊的問卷會合在一起。' : '') + '\n這位學生登入「我的堂數」會看到人格結果。')) return;
+    if (!confirm('把「' + st.name + '」連結到 ' + a.name + '（' + a.id + '）嗎？' + (other ? '\n這個帳號已經有紀錄，兩邊的問卷會合在一起。' : ''))) return;
     if (other) moveInto(st, other); else st.account = id;
     save(); go('student', { id: (other || st).id }); toast('已連結');
   }
   function unlink(st) {
-    if (!confirm('取消連結後，學生在「我的堂數」就看不到人格結果。確定嗎？')) return;
+    if (!confirm('取消連結後，這裡就看不到這位學生的堂數。確定嗎？')) return;
     st.noLink = (st.noLink || []).concat('a:' + st.account); st.account = '';
     save(); vStudent(); toast('已取消連結');
   }
