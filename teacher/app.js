@@ -477,8 +477,8 @@
       '<button class="btn dark" data-act="pdf">列印／存 PDF</button>' +
       '<button class="btn" data-act="png">存成圖片</button>' +
       '<button class="btn primary" data-act="share">分享到 LINE</button></div></div>' +
-      (R.teacherTips(rec.answers).length ? '<div class="card"><span class="muted">老師備課參考（不會出現在報告上）</span>' + tipFullHtml(rec.answers) + '</div>' : '') +
-      '<div class="pages">' + pages.join('') + '</div>';
+      '<div class="pages">' + pages.join('') + '</div>' +
+      (R.teacherTips(rec.answers).length ? '<div class="card" style="margin-top:28px"><span class="muted">老師備課參考（不會出現在報告上）</span>' + tipFullHtml(rec.answers) + '</div>' : '');
     pngCache = null;
     makePng(pages).then(function (blob) { pngCache = { blob: blob, rid: rec.id, name: fileBase(st, rec) + '.png' }; showImg(rec.id, pages.length); }).catch(function () {});
   }
