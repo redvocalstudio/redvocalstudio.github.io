@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b0b0b">
+<title>測試版：認識 Red</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0b;--ink:#f1efec;--mute:#a7a3a0;--line:#2b2a2a;--red:#e0352c;--rail:22px;--in:54px;--out:20px;--top:92px}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:110px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}
+a{color:inherit}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.test{background:#fff;color:#111;text-align:center;font-size:13px;line-height:28px}
+
+/* 頂部 */
+.top{position:sticky;top:0;z-index:5;background:#0b0b0b;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:0 var(--out);height:var(--top)}
+.logo{font:700 21px/44px Oswald,sans-serif;text-decoration:none;letter-spacing:.01em}
+.logo i{color:var(--red);font-style:normal}
+.top nav{display:flex;gap:20px;width:100%}
+.top nav a{font-size:15px;line-height:44px;text-decoration:none;color:var(--mute);border-bottom:3px solid transparent;white-space:nowrap}
+.top nav a[aria-current]{color:#fff;border-color:var(--red)}
+.top nav a:hover{color:#fff}
+
+/* 開場 */
+.hero{position:relative;height:calc(100svh - var(--top));min-height:560px;max-height:1000px;overflow:hidden;display:flex;align-items:flex-end}
+.photo{position:absolute;inset:0}
+.photo img{width:100%;height:100%;object-fit:cover;object-position:52% 40%;display:block}
+.photo::after{content:"";position:absolute;inset:0 0 0 -2px;background:linear-gradient(to top,#0b0b0b 6%,rgba(11,11,11,.86) 34%,rgba(11,11,11,.1) 62%,rgba(11,11,11,.35)),radial-gradient(60% 42% at 52% 34%,transparent 30%,rgba(11,11,11,.72))}
+.dark{position:absolute;inset:0;background:#0b0b0b;opacity:0;animation:lights 1.8s cubic-bezier(.3,0,.2,1) both}
+@keyframes lights{0%{opacity:1}18%{opacity:.94}24%{opacity:.7}30%{opacity:.9}100%{opacity:0}}
+#lead{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+path{fill:none;stroke:var(--red);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+#lead path{stroke-dasharray:1;stroke-dashoffset:0;animation:draw 1.6s .6s ease-out both}
+@keyframes draw{from{stroke-dashoffset:1;opacity:0}8%{opacity:1}to{stroke-dashoffset:0}}
+.say{position:relative;width:100%;padding:0 var(--out) 34px var(--in)}
+.say>*{animation:up .8s .5s cubic-bezier(.2,.7,.2,1) both}
+.say p{animation-delay:.65s}.say .cta{animation-delay:.8s}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+h1{font:700 clamp(34px,11.2vw,54px)/1.08 Oswald,sans-serif;letter-spacing:-.005em}
+.say p{margin-top:14px;max-width:26em;font-size:16px;line-height:1.65;color:#dcd8d4}
+.cta{display:flex;gap:10px}.say .cta{margin-top:20px;max-width:420px}
+.btn{flex:1;text-align:center;text-decoration:none;font-weight:700;font-size:17px;line-height:50px;border:1.5px solid #f1efec;color:#fff;transition:background .2s,color .2s}
+.btn.main{background:var(--red);border-color:var(--red)}
+.btn:hover{background:#fff;color:#111;border-color:#fff}
+.btn:active{transform:translateY(1px)}
+
+/* 內文與聲波 */
+.body{position:relative}
+#wave{position:absolute;left:0;top:0;width:calc(var(--rail)*2);height:100%;pointer-events:none}
+#wave svg{position:absolute;inset:0;width:100%;height:100%}
+#wave .off path{stroke:#4a2321}
+#tip{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px var(--red)}
+section{padding:76px var(--out) 0 var(--in)}
+h2{font:900 30px/1.25 "Noto Sans TC",sans-serif;margin-bottom:26px}
+
+.creed{padding-top:110px;padding-bottom:44px}
+.creed p{font:900 clamp(28px,9.2vw,96px)/1.32 "Noto Sans TC",sans-serif;letter-spacing:-.01em}
+.creed span{display:block;transition:color .7s}
+.js .creed span:not(.on){color:#5a5654}
+
+.bio p+p{margin-top:18px;color:#cfcbc7}
+.bio p:first-child{font-size:20px;font-weight:500;line-height:1.7}
+
+.lv{padding:22px 0;border-top:1px solid var(--line)}
+.lv:last-child{border-bottom:1px solid var(--line)}
+.lv h3{font:900 36px/1.2 "Noto Sans TC",sans-serif;margin-bottom:10px}
+.lv li{color:#d6d2ce}
+
+.fit li{font-size:20px;font-weight:700;line-height:1.5;padding:16px 0;border-top:1px solid var(--line)}
+.fit li:last-child{border-bottom:1px solid var(--line)}
+
+.steps{counter-reset:s}
+.steps li{counter-increment:s;padding-bottom:38px;transition:opacity .6s}
+.steps li::before{content:counter(s);display:block;font:700 64px/1 Oswald,sans-serif;color:var(--red);margin-bottom:8px;transition:color .6s}
+.steps b{display:block;font-size:22px;line-height:1.4}
+.steps span{display:block;color:#cfcbc7;margin-top:4px}
+.js .steps li:not(.on)::before{color:#4a2321}
+.js .steps li:not(.on) b,.js .steps li:not(.on) span{color:#8b8683}
+.steps b,.steps span{transition:color .6s}
+.hint{color:var(--mute);font-size:15px}
+
+.faq details{border-top:1px solid var(--line)}
+.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;list-style:none;padding:16px 34px 16px 0;font-weight:700;position:relative;line-height:1.5}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";position:absolute;right:6px;top:22px;width:9px;height:9px;border:solid var(--red);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .25s}
+.faq details[open] summary::after{transform:translateY(5px) rotate(225deg)}
+.faq details p{padding:0 0 20px;color:#cfcbc7}
+
+.end{position:relative;margin-top:90px;background:var(--red);padding:64px var(--out) 60px var(--in);color:#fff}
+.end h2{font-size:clamp(36px,9.6vw,76px);line-height:1.2;margin-bottom:28px}
+.end .cta{max-width:460px}
+.end .btn{border-color:#fff}.end .btn.main{background:#0b0b0b;border-color:#0b0b0b}.end .btn:hover{background:#fff;color:#111}
+footer{padding:40px var(--out) 48px var(--in);color:#d6d2ce;font-size:16px}
+footer dl{margin:0;display:grid;gap:18px}
+footer dt{color:var(--mute);font-size:14px}footer dd{margin:0}
+footer a{text-underline-offset:4px;display:inline-block;padding:4px 0}
+
+@media(min-width:760px){
+  :root{--rail:calc(max(5vw,(100vw - 1120px)/2));--in:calc(var(--rail) + 64px);--out:max(5vw,calc((100vw - 1120px)/2));--top:72px}
+  .top{flex-wrap:nowrap}.top nav{width:auto;gap:30px}.logo{font-size:25px}
+  .top nav a{line-height:69px;font-size:16px}
+  .hero{align-items:center}
+  .photo{left:38%}
+  .photo img{object-position:50% 32%}
+  .photo::after{background:linear-gradient(to right,#0b0b0b,rgba(11,11,11,.45) 26%,transparent 52%),linear-gradient(to top,#0b0b0b,transparent 30%),radial-gradient(75% 70% at 55% 40%,transparent 45%,rgba(11,11,11,.7))}
+  .say{padding-bottom:0}
+  h1{font-size:clamp(56px,7.2vw,104px)}
+  .say p{font-size:18px;margin-top:22px;max-width:22em}.say .cta{margin-top:30px}
+  section{padding-top:120px}
+  h2{font-size:40px;margin-bottom:36px}
+  .creed{padding-top:150px;padding-bottom:60px}
+  .bio{display:grid;grid-template-columns:1.15fr 1fr;gap:20px 64px}
+  .bio p:first-child{font-size:25px;grid-row:1/3}.bio p+p{margin:0}
+  .lv{display:grid;grid-template-columns:minmax(180px,1fr) 2fr;align-items:center;padding:30px 0}
+  .lv h3{font-size:56px;margin:0}.lv li{font-size:19px}
+  .fit ul{display:grid;grid-template-columns:1fr 1fr;column-gap:48px}
+  .fit li{font-size:23px;padding:24px 0}.fit li:nth-last-child(2){border-bottom:1px solid var(--line)}
+  .steps li{display:grid;grid-template-columns:120px 1fr;align-items:start;padding-bottom:56px}
+  .steps li::before{font-size:104px;margin:0;line-height:.9}
+  .steps b{font-size:30px}.steps span{font-size:18px}
+  .faq{max-width:820px}
+  .end{padding-top:96px;padding-bottom:92px}
+  footer dl{grid-template-columns:1fr 1.6fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#tip{display:none}}
+</style>
+</head>
+<body>
+<div class="test">測試版，正式網站沒有更改</div>
+<header class="top"><a class="logo" href="#">RED VOCAL STUDIO<i>.</i></a>
+  <nav aria-label="主選單"><a href="#" aria-current="page">認識 Red</a><a href="https://redvocalstudio.github.io/#book">預約上課</a><a href="https://redvocalstudio.github.io/#buy">購買堂數</a><a href="https://redvocalstudio.github.io/#me">我的堂數</a></nav></header>
+<main>
+<div class="hero">
+  <div class="photo"><img src="../red.jpg" alt="Red 在舞台上演唱" width="900" height="1200" fetchpriority="high"><div class="dark"></div></div>
+  <svg id="lead" aria-hidden="true"><path pathLength="1"/></svg>
+  <div class="say">
+    <h1>Find your voice.<br>Own your sound.</h1>
+    <p>一對一歌唱課，依照你的聲音條件與目標，找到屬於自己的演唱方式。</p>
+    <p class="cta"><a class="btn main" href="https://redvocalstudio.github.io/#buy">購買堂數</a><a class="btn" href="https://redvocalstudio.github.io/#book">預約上課</a></p>
+  </div>
+</div>
+<div class="body">
+  <div id="wave" aria-hidden="true"><svg class="off"><path/></svg><svg class="lit"><path/></svg><div id="tip"></div></div>
+  <section class="creed"><p><span>能用自己的聲音，</span><span>把歌唱進別人</span><span>跟自己的心裡。</span></p></section>
+  <section><h2>關於 Red</h2><div class="bio">
+      <p>擁有十四年歌唱經驗，具備多次歌唱比賽及舞台演出經歷。擅長流行歌唱技巧、聲音控制、高音開發、節奏律動及歌曲詮釋。</p>
+      <p>教學著重於理解發聲原理，透過循序漸進的訓練，依照每位學生的聲音條件與學習目標，建立適合自己的演唱方式。</p>
+      <p>相信歌唱不只是技巧的展現，更是情感與自我表達的延伸。希望幫助每位學生突破聲音限制，找到屬於自己的聲音。</p>
+    </div></section>
+  <section><h2>教學專長</h2>
+    <div class="lv"><h3>基礎</h3><ul><li>發聲與氣息控制</li><li>真假音轉換更順暢</li><li>音準、節奏與律動</li></ul></div>
+    <div class="lv"><h3>進階</h3><ul><li>使用聲音更輕鬆、更協調</li><li>音色變化與聲音表現</li></ul></div>
+    <div class="lv"><h3>舞台</h3><ul><li>歌曲詮釋與情感表達</li><li>歌唱比賽與舞台演出指導</li></ul></div>
+  </section>
+  <section class="fit"><h2>適合誰</h2><ul>
+          <li>完全沒學過、想從零開始的人</li>
+          <li>唱高音會卡、容易破音或喉嚨累的人</li>
+          <li>想準備歌唱比賽、試鏡或表演的人</li>
+          <li>單純喜歡唱歌，想唱得更好聽的人</li>
+        </ul></section>
+  <section><h2>一堂課怎麼進行</h2><ol class="steps">
+          <li><div><b>暖身與發聲練習</b><span>理解身體怎麼運作，打開你的聲音。</span></div></li>
+          <li><div><b>針對你的問題做技巧訓練</b><span>不用先背理論，直接從你想解決的地方開始。</span></div></li>
+          <li><div><b>用你想練的歌實際應用</b><span>從你想唱的歌裡學會技巧，變成你的武器。</span></div></li>
+          <li><div><b>給你回家的練習重點</b><span>課後給你一份筆記，寫下練習方向和下一步目標。</span></div></li>
+        </ol><p class="hint">每堂 60 分鐘・實體或線上</p></section>
+  <section><h2>常見問題</h2><div class="faq">
+      <details><summary>沒有基礎、覺得自己五音不全，可以學嗎？</summary><p>可以，會依照你的程度從頭開始。音準也能練，先找出原因，再一步步調整。</p></details>
+      <details><summary>我該選幾堂？</summary><p>想先體驗選 1 堂，想改善特定問題選 4 堂，想有系統地進步推薦 8 堂。</p></details>
+      <details><summary>要準備什麼？</summary><p>帶一首想練的歌、一瓶水。預約時可以先填想練的歌。</p></details>
+      <details><summary>上課可以錄音或錄影嗎？</summary><p>可以，課後也會給你一份課後筆記，方便回家練習。</p></details>
+      <details><summary>可以上線上課嗎？</summary><p>可以，使用 Google Meet，連結由官方 LINE <span class="line-id">@624laiaf</span> 傳給你。視訊可以自由選擇開或不開，建議打開，老師比較能看到你的狀態並給建議。</p></details>
+      <details><summary>週六以外可以上課嗎？</summary><p>網站預約以週六為主。其他時間可以詢問官方 LINE <span class="line-id">@624laiaf</span>，依老師行程安排線上或實體課。</p></details>
+      <details><summary>可以和朋友一起上嗎？</summary><p>可以，費用另外報價，請先詢問官方 LINE <span class="line-id">@624laiaf</span>。</p></details>
+      <details><summary>小朋友可以學嗎？</summary><p>建議等變聲期結束後再開始學習。</p></details>
+      <details><summary>臨時不能來怎麼辦？</summary><p>上課前 20 小時以上，可以在「我的堂數」改期或取消，堂數會退回。</p></details>
+      <details><summary>堂數多久要用完？可以退費嗎？</summary><p>購買後 6 個月內用完。7 天內且還沒上課可以全額退費，其他情況請看購買頁的退費說明。</p></details>
+    </div></section>
+</div>
+<div class="end"><h2>準備好開始了嗎？</h2><p class="cta"><a class="btn main" href="https://redvocalstudio.github.io/#buy">購買堂數</a><a class="btn" href="https://redvocalstudio.github.io/#book">預約上課</a></p></div>
+</main>
+<footer><dl>
+  <div><dt>時間</dt><dd>週六 11:00 – 18:00</dd></div>
+  <div><dt>地點</dt><dd><a href="https://www.google.com/maps/search/?api=1&query=%E8%87%BA%E5%8C%97%E5%B8%82%E4%B8%AD%E5%B1%B1%E5%8D%80%E9%9B%86%E8%8B%B1%E9%87%8C%E5%A4%A9%E7%A5%A5%E8%B7%AF6%E8%99%9FB1" target="_blank" rel="noopener">臺北市中山區集英里天祥路6號B1</a></dd></div>
+  <div><dt>LINE 官方帳號</dt><dd><a href="https://line.me/R/ti/p/@624laiaf" target="_blank" rel="noopener">@624laiaf</a></dd></div>
+</dl></footer>
+<script>
+{
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  document.documentElement.classList.add('js');
+  const hero = $('.hero'), img = $('.photo img'), lead = $('#lead path'), wave = $('#wave'), body = $('.body'), tip = $('#tip'), lit = $('#wave .lit');
+  const rail = () => wave.clientWidth / 2 ;
+  const voice = t => Math.sin(t * .31) * .6 + Math.sin(t * .173 + 1.3) * .4;
+  let g = null, xs = [], top0 = 0;
+
+  // 開場：聲波從麥克風尾端出發，彎到左邊的線上
+  function heroGeo() {
+    const h = hero.getBoundingClientRect(), b = img.getBoundingClientRect();
+    const pos = getComputedStyle(img).objectPosition.split(' ').map(parseFloat);
+    const s = Math.max(b.width / 900, b.height / 1200);
+    const mx = b.left - h.left + (b.width - 900 * s) * pos[0] / 100 + 385 * s;
+    const my = b.top - h.top + (b.height - 1200 * s) * pos[1] / 100 + 414 * s;
+    const x = rail();
+    if (innerWidth >= 760) { // 電腦版：從標題上方繞過去，不壓到字
+      const c = $('h1').getBoundingClientRect().top - h.top;
+      g = { p: [[mx, my], [mx - (mx - x) * .3, c - 130], [x, c - 130], [x, c + 20]], H: h.height, x };
+    } else g = { p: [[mx, my], [mx - (mx - x) * .55, my - 10], [x, my + 10], [x, Math.min(h.height * .72, my + (mx - x) * .8 + 60)]], H: h.height, x };
+  }
+  function drawLead(ph) {
+    const p = g.p, N = 150; let d = '';
+    for (let i = 0; i <= N; i++) {
+      const t = i / N, u = 1 - t;
+      const q = k => u * u * u * p[0][k] + 3 * u * u * t * p[1][k] + 3 * u * t * t * p[2][k] + t * t * t * p[3][k];
+      const v = k => 3 * u * u * (p[1][k] - p[0][k]) + 6 * u * t * (p[2][k] - p[1][k]) + 3 * t * t * (p[3][k] - p[2][k]);
+      const vx = v(0), vy = v(1), l = Math.hypot(vx, vy) || 1;
+      const a = 17 * Math.sin(Math.PI * Math.min(1, t * 1.15)) ** 1.5 * Math.sin(t * 58 - ph) * (.55 + .45 * Math.sin(t * 13 - ph * .37));
+      d += (i ? 'L' : 'M') + (q(0) - vy / l * a).toFixed(1) + ' ' + (q(1) + vx / l * a).toFixed(1);
+    }
+    lead.setAttribute('d', d + 'L' + g.x + ' ' + g.H);
+  }
+
+  // 內文：每個標題和步驟旁，聲波會變大
+  function build() {
+    heroGeo(); drawLead(0);
+    const H = body.offsetHeight, x = rail(), max = Math.min(15, innerWidth < 760 ? 14 : 24);
+    top0 = body.getBoundingClientRect().top + scrollY;
+    const peaks = $$('.creed p, .body h2, .steps li').map(e => { const r = e.getBoundingClientRect(); return [r.top + scrollY - top0 + (e.matches('.creed p') ? r.height / 2 : 22), e.matches('.creed p') ? r.height / 2 : e.matches('li') ? 26 : 44]; });
+    xs = []; let d = '';
+    for (let y = 0; y <= H; y += 3) {
+      let a = 0;
+      for (const [c, w] of peaks) a = Math.max(a, Math.exp(-(((y - c) / w) ** 2)));
+      const X = x + voice(y) * (1 + a * max) * Math.min(1, y / 40);
+      xs.push(X); d += (y ? 'L' : 'M') + X.toFixed(1) + ' ' + y;
+    }
+    $$('#wave path').forEach(p => p.setAttribute('d', d));
+    scroll();
+  }
+  const marks = $$('.creed span, .steps li');
+  function scroll() {
+    const H = body.offsetHeight, line = innerHeight * .66;
+    let y = still ? H : Math.max(0, Math.min(H, scrollY + line - top0));
+    lit.style.clipPath = 'inset(0 0 ' + (H - y) + 'px 0)';
+    const X = xs[Math.min(xs.length - 1, Math.round(y / 3))] || 0;
+    tip.style.transform = 'translate(' + X + 'px,' + y + 'px)';
+    tip.style.opacity = y > 0 && y < H ? 1 : 0;
+    for (const m of marks) m.classList.toggle('on', still || m.getBoundingClientRect().top < line);
+  }
+  let queued = false;
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; scroll(); }); } }, { passive: true });
+  const ro = new ResizeObserver(build); ro.observe(body); ro.observe(hero);
+  img.complete || img.addEventListener('load', build);
+
+  // 開場的聲波輕輕動，離開畫面就停
+  if (!still) {
+    let on = false;
+    const tick = t => { if (!on) return; if (g) drawLead(t / 420); requestAnimationFrame(tick); };
+    const io = new IntersectionObserver(e => { const v = e[0].isIntersecting; if (v && !on) { on = true; requestAnimationFrame(tick); } else if (!v) on = false; });
+    io.observe(hero);
+  }
+}
+</script>
+</body>
+</html>
