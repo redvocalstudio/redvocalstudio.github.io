@@ -1,0 +1,176 @@
+/* 預約、購買、我的堂數、測驗：和「認識 Red」同一套外觀，只改樣子不改操作 */
+:root{--bg:#0b0b0b;--card:#151414;--ink:#f1efec;--mute:#a7a3a0;--line:#2e2c2c;--red:#e0352c;--pend:#262424;--full:#111;--full-ink:#6d6966;--out:20px;--top:92px}
+body{font-size:17px;line-height:1.7;background:var(--bg)}
+a{color:inherit}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.test{background:#fff;color:#111;text-align:center;font-size:13px;line-height:28px}
+
+/* 頂部 */
+.top{position:sticky;top:0;z-index:5;background:#0b0b0b;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:0 var(--out);height:var(--top)}
+.logo{font:700 21px/44px Oswald,sans-serif;text-decoration:none;letter-spacing:.01em}
+.logo i{color:var(--red);font-style:normal}
+.top nav{display:flex;gap:20px;width:100%}
+.top nav a{font-size:15px;line-height:44px;text-decoration:none;color:var(--mute);border-bottom:3px solid transparent;white-space:nowrap}
+.top nav a[aria-current]{color:#fff;border-color:var(--red)}
+.top nav a:hover{color:#fff}
+
+/* 換頁淡入、按下去的回饋 */
+@media(max-width:389px){.top nav a,.top nav .tab{font-size:14px}}
+@media(max-width:345px){.top nav a,.top nav .tab{font-size:13px}header.top nav{gap:4px}}
+
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.28s}
+.top{view-transition-name:top}
+.btn,.next a{transition:background .2s,color .2s,border-color .2s,transform .12s}
+.btn:active,.next a:active{transform:scale(.98)}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+
+header.top{border:0}
+.top .tab{font:400 15px/44px "Noto Sans TC",sans-serif;min-height:0;padding:0;margin:0;color:var(--mute);border:0;border-bottom:3px solid transparent;background:none;white-space:nowrap}
+.top .tab[aria-selected=true]{color:#fff;background:none;border-color:var(--red)}
+.top .tab:hover{color:#fff}
+@media(max-width:759px){.top nav{justify-content:space-between;gap:8px}}
+
+.hero.flat{position:relative;display:block;background:none;height:170px;overflow:hidden}
+#lead{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.quizpage{position:relative}
+.hero.flat h1{position:absolute;left:0;right:0;bottom:10px;max-width:1120px;margin:0 auto;padding:0 var(--out);font:900 38px/1.2 "Noto Sans TC",sans-serif;letter-spacing:-.01em}
+.wrap{max-width:none;padding:0 var(--out)}
+main.wrap>section{max-width:1120px;margin:0 auto;animation:show .4s ease-out both}
+@keyframes show{from{opacity:0;transform:translateY(8px)}}
+
+/* 文字、按鈕、欄位 */
+.primary,.ghost,.copy,.line-btn,.slot,.cal-day,.cal-nav,.plan,.opt{transition:background .2s,color .2s,border-color .2s,transform .12s}
+.primary{min-height:54px;font-size:17px}
+.primary:hover:not(:disabled){background:#fff;color:#111}
+.ghost{border-color:#f1efec;min-height:54px;font-size:16px;font-weight:700}
+.copy{border-color:#6b6664;min-height:44px;font-size:15px;padding:6px 16px}
+.copy:hover{background:#fff;color:#111;border-color:#fff}
+.primary:active,.ghost:active,.copy:active,.line-btn:active,.slot.open:active,button.cal-day:active{transform:scale(.97)}
+label,legend{font-size:15px;font-weight:700;margin:22px 0 8px}
+input,select,textarea{min-height:54px;padding:12px 14px;font-size:17px;background:var(--card);border:1px solid #3a3737}
+input::placeholder,textarea::placeholder{color:#8b8683}
+.hint,.foot,.legend,.rules,.site-foot,.site-foot .linkbtn,.linkbtn{font-size:14px;line-height:1.65}
+.err{color:#ff8a83;font-size:15px}.err button{color:#ff8a83;font-size:15px}
+.notice{background:none;border:solid var(--line);border-width:1px 0;padding:16px 0;font-size:16px}
+.notice button,.linkbtn,.calink a,.quick summary,.site-foot a{color:#ff7a70}
+.notice button{font-size:16px}
+.opt{min-height:50px;padding:10px 16px;font-size:16px;background:var(--card);border:1px solid #3a3737}
+.opt:has(input:checked){border-color:var(--red);background:#2a1210}
+.agree{font-size:15px}.agree input{width:22px;height:22px}
+
+/* 預約 */
+.bar{padding:22px 0 14px}
+.bar .ghost{min-height:44px;font-size:15px;font-weight:500;border-color:#6b6664}
+.booker{gap:36px 56px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
+.cal,.week{background:none;border:0}
+.cal-head{padding:0 0 14px;border-bottom:1px solid var(--line)}
+.cal-head h2,.week h2{font:900 22px/1.3 "Noto Sans TC",sans-serif;letter-spacing:0}
+.cal-nav{border:0;min-width:48px;min-height:48px;font-size:30px}
+.cal-grid{padding:14px 0;gap:5px}
+.cal-dow{font-size:14px}
+.cal-day{min-height:64px;font-size:20px;gap:3px}
+.cal-day span{font-size:13px}
+.cal-day.blank{opacity:.5;font-size:17px}
+.cal-day.has{border:1px solid #7a2621;background:#1d0f0e;color:#fff}
+.cal-day.has span{color:#ff8a83}
+.cal-day.none{border:1px solid var(--line)}
+.cal-day.sel,.cal-day.sel:hover{background:var(--red);border-color:var(--red)}
+.cal-day.sel span{color:#fff}
+.week h2{padding:8px 0 20px;border-bottom:1px solid var(--line)}
+.week h2 small{font-size:15px}
+.day{padding:18px 0}
+.slots{grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px}
+.slot{min-height:68px;padding:10px 12px;border:1px solid #7a2621;background:#1d0f0e;align-content:center}
+.slot b{font-size:22px}.slot span{font-size:13px;color:#ff8a83}
+.slot.pending{border-color:var(--line)}.slot.pending span{color:var(--mute)}
+.slot.past span,.slot.closed span,.slot.off span{color:var(--mute)}
+.slot.past,.slot.closed,.slot.off{background:none;opacity:.6}
+.foot{padding:26px 0 70px}
+
+/* 購買、我的堂數 */
+.card{background:none;border:0;padding:0;margin:14px 0 70px;max-width:720px}
+.card>h2,#buyTitle{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.card h3{font:900 24px/1.3 "Noto Sans TC",sans-serif;margin:48px 0 12px}
+.lead{font-size:16px;margin:0 0 22px}
+.plans{gap:12px;margin-bottom:0}
+.plan{border:1px solid #3a3737;background:var(--card);padding:20px 16px}
+.plan:has(input:checked){background:#2a1210;box-shadow:inset 0 0 0 1px var(--red)}
+.plan b{font-size:52px}.plan b small{font-size:16px}
+.plan em{font-size:23px;color:#fff;margin-top:14px}
+.plan s{font-size:16px}
+.plan span{font-size:14px}.plan .save,.plan .until{color:#ff8a83}
+.plan .desc{font-size:15px;margin-top:10px}
+.plan .tag{font-size:13px;padding:7px 10px}
+.quick{border:solid var(--line);border-width:1px 0;background:none;margin-bottom:26px}
+.quick summary{padding:16px 0}.quick form{padding:0 0 22px}
+#b-hello{background:none}
+.paybox,.credbox{border:0;background:var(--card);padding:20px 20px 10px;margin:18px 0}
+.payrow{padding:14px 0;border-color:#3a3737}.payrow span{font-size:14px}.payrow b{font-size:21px}
+.payqr{border-color:#3a3737}
+.rules{border-top:1px solid var(--line);margin-top:34px;padding-top:18px}
+.ok-title{font:900 34px/1.3 "Noto Sans TC",sans-serif;margin-top:6px}
+#buyDone h2.ok-title{position:static;width:auto;height:auto;clip-path:none}
+.stat{margin-top:8px;gap:16px}
+.stat b{font-size:128px;line-height:.95;color:#fff}
+.stat span{font-size:18px;font-weight:700}
+.news,.linebox,.offer{border:0;background:var(--card);padding:18px 20px}
+.news h3{font-size:17px;margin:0 0 6px}
+.linebox{align-items:flex-start;margin-top:26px}.linebox ol{font-size:15px}
+.bindcode b{color:#fff;font-size:36px}
+.lesson,.buy{border-color:var(--line);padding:18px 0}
+.lesson b,.buy>b{font-size:18px}
+.lesson span,.buy>span{font-size:15px}
+.calink{font-size:14px}
+.lesson .calink a{padding:4px 0}
+.resched select{min-height:54px;border-color:#3a3737}
+.site-foot{border-top:1px solid var(--line);padding-top:26px;padding-bottom:44px}
+.site-foot .linkbtn{display:block;margin-top:8px;min-height:32px;color:var(--mute)}
+
+/* 視窗 */
+.mask{background:rgba(0,0,0,.72)}
+.mask.on{animation:fade .2s}
+.mask.on .panel{animation:rise .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes fade{from{opacity:0}}
+@keyframes rise{from{transform:translateY(40px);opacity:0}}
+.panel{border:0;background:#151414;padding:28px 22px 30px}
+.panel input,.panel textarea,.panel .opt{background:#0b0b0b}
+.panel .opt:has(input:checked){background:#2a1210}
+.panel h2,#privacy h2{font:900 28px/1.3 "Noto Sans TC",sans-serif}
+.panel .when{font-size:18px;color:#fff}
+.panel .paybox{background:#0b0b0b}
+#privacy{border:0;background:#151414;padding:28px 22px}
+
+/* 測驗 */
+.quizpage{padding:0 20px 70px}
+.quizpage h1{font:900 34px/1.35 "Noto Sans TC",sans-serif}
+.quizpage #q{font-size:28px;margin-bottom:24px}
+.quizpage .bar{padding:0;height:3px;display:block}
+.quizpage .bar i{background:linear-gradient(to right,#7a1b16,#ff4c40);box-shadow:0 0 14px rgba(224,53,44,.8);transition:width .4s ease-out}
+.quizpage .num{font-size:20px;color:#fff}
+.quizpage .opt{padding:18px 16px;margin-top:12px;font-size:18px;font-weight:500}
+.quizpage .opt.on{background:#2a1210}
+.quizpage .primary{line-height:1.5}
+.quizpage .role{font-size:58px;line-height:1.15}
+.quizpage .arts img{width:150px;height:150px}
+.quizpage .next{border:0;background:var(--card);padding:24px 20px}
+.quizpage .mute{font-size:15px}
+.quizpage>section{animation:show .35s ease-out both}
+
+@media(max-width:560px){
+  .plan{grid-template-columns:86px 1fr auto;padding:18px 16px}
+  .plan em{margin:0}.plan .desc{margin-top:4px}.plan.deal{padding-top:32px}
+}
+@media(min-width:760px){
+  :root{--out:max(5vw,calc((100vw - 1120px)/2));--top:72px}
+  .top{flex-wrap:nowrap}.top nav{width:auto;gap:30px}.logo{font-size:25px}
+  .top nav a,.top .tab{line-height:69px;font-size:16px}
+  .hero.flat{height:260px}.hero.flat h1{font-size:60px;bottom:18px;max-width:none}
+  .stat b{font-size:180px}
+  .panel{padding:36px 36px 38px}
+}
+.hero.flat:has(+.quizpage){height:125px}
+@media(min-width:760px){.hero.flat:has(+.quizpage){height:180px}}
+.quizpage h1{text-wrap:balance}
+@media(max-width:389px){.top nav a,.top nav .tab{font-size:14px}}
+@media(max-width:345px){.top nav a,.top nav .tab{font-size:13px}header.top nav{gap:4px}}
