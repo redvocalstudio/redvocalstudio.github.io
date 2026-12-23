@@ -1,0 +1,153 @@
+:root{color-scheme:dark;--bg:#0b0b0b;--ink:#f1efec;--mute:#a7a3a0;--line:#2b2a2a;--red:#e0352c;--wide:44px;--rail:22px;--in:54px;--out:20px;--top:92px}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:110px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}
+a{color:inherit}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.test{background:#fff;color:#111;text-align:center;font-size:13px;line-height:28px}
+
+/* 頂部 */
+.top{position:sticky;top:0;z-index:5;background:#0b0b0b;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:0 var(--out);height:var(--top)}
+.logo{font:700 21px/44px Oswald,sans-serif;text-decoration:none;letter-spacing:.01em}
+.logo i{color:var(--red);font-style:normal}
+.top nav{display:flex;gap:20px;width:100%}
+.top nav a{font-size:15px;line-height:44px;text-decoration:none;color:var(--mute);border-bottom:3px solid transparent;white-space:nowrap}
+.top nav a[aria-current]{color:#fff;border-color:var(--red)}
+.top nav a:hover{color:#fff}
+
+/* 開場 */
+.hero{position:relative;height:calc(100svh - var(--top));min-height:560px;max-height:1000px;overflow:hidden;display:flex;align-items:flex-end}
+.photo{position:absolute;inset:0}
+.photo img{width:100%;height:100%;object-fit:cover;object-position:52% 40%;display:block}
+.photo::after{content:"";position:absolute;inset:0 0 0 -2px;background:linear-gradient(to top,#0b0b0b 6%,rgba(11,11,11,.86) 34%,rgba(11,11,11,.1) 62%,rgba(11,11,11,.35)),radial-gradient(60% 42% at 52% 34%,transparent 30%,rgba(11,11,11,.72))}
+.dark{position:absolute;inset:0;background:#0b0b0b;opacity:0;animation:lights 1.8s cubic-bezier(.3,0,.2,1) both}
+@keyframes lights{0%{opacity:1}18%{opacity:.94}24%{opacity:.7}30%{opacity:.9}100%{opacity:0}}
+#lead{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;animation:glow 1.4s .5s ease-out both}
+@keyframes glow{from{opacity:0}}
+.say{position:relative;width:100%;padding:0 var(--out) 34px var(--in)}
+.say>*{animation:up .8s .5s cubic-bezier(.2,.7,.2,1) both}
+.say p{animation-delay:.65s}.say .cta{animation-delay:.8s}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+h1{font:700 clamp(34px,11.2vw,54px)/1.08 Oswald,sans-serif;letter-spacing:-.005em}
+.say p{margin-top:14px;max-width:26em;font-size:16px;line-height:1.65;color:#dcd8d4}
+.cta{display:flex;gap:10px}.say .cta{margin-top:20px;max-width:420px}
+.btn{flex:1;text-align:center;text-decoration:none;font-weight:700;font-size:17px;line-height:50px;border:1.5px solid #f1efec;color:#fff;transition:background .2s,color .2s}
+.btn.main{background:var(--red);border-color:var(--red)}
+.btn:hover{background:#fff;color:#111;border-color:#fff}
+.btn:active{transform:translateY(1px)}
+
+/* 內文與聲波 */
+.body{position:relative}
+#wave{position:absolute;left:0;top:0;bottom:0;width:0;pointer-events:none}
+#wave canvas{position:sticky;top:0;display:block;width:var(--wide);height:100vh;margin-left:calc(var(--rail) - var(--wide)/2)}
+section{padding:76px var(--out) 0 var(--in)}
+h2{font:900 30px/1.25 "Noto Sans TC",sans-serif;margin-bottom:26px}
+
+.creed{padding-top:110px;padding-bottom:44px}
+.creed p{font:900 clamp(28px,9.2vw,96px)/1.32 "Noto Sans TC",sans-serif;letter-spacing:-.01em}
+.creed span{display:block;transition:color .7s}
+.js .creed span:not(.on){color:#5a5654}
+
+.bio p+p{margin-top:18px;color:#cfcbc7}
+.bio p:first-child{font-size:20px;font-weight:500;line-height:1.7}
+
+.lv{padding:22px 0;border-top:1px solid var(--line)}
+.lv:last-child{border-bottom:1px solid var(--line)}
+.lv h3{font:900 36px/1.2 "Noto Sans TC",sans-serif;margin-bottom:10px}
+.lv li{color:#d6d2ce}
+
+.fit li{font-size:20px;font-weight:700;line-height:1.5;padding:16px 0;border-top:1px solid var(--line)}
+.fit li:last-child{border-bottom:1px solid var(--line)}
+
+.steps{counter-reset:s}
+.steps li{counter-increment:s;padding-bottom:38px;transition:opacity .6s}
+.steps li::before{content:counter(s);display:block;font:700 64px/1 Oswald,sans-serif;color:var(--red);margin-bottom:8px;transition:color .6s}
+.steps b{display:block;font-size:22px;line-height:1.4}
+.steps span{display:block;color:#cfcbc7;margin-top:4px}
+.js .steps:not(.plain) li:not(.on)::before{color:#4a2321}
+.js .steps:not(.plain) li:not(.on) b,.js .steps:not(.plain) li:not(.on) span{color:#8b8683}
+.steps b,.steps span{transition:color .6s}
+.hint{color:var(--mute);font-size:15px}
+
+.faq details{border-top:1px solid var(--line)}
+.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;list-style:none;padding:16px 34px 16px 0;font-weight:700;position:relative;line-height:1.5}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";position:absolute;right:6px;top:22px;width:9px;height:9px;border:solid var(--red);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .25s}
+.faq details[open] summary::after{transform:translateY(5px) rotate(225deg)}
+.faq details p{padding:0 0 20px;color:#cfcbc7}
+
+.end{position:relative;margin-top:90px;background:var(--red);padding:64px var(--out) 60px var(--in);color:#fff}
+.end h2{font-size:clamp(36px,9.6vw,76px);line-height:1.2;margin-bottom:28px}
+.end .cta{max-width:460px}
+.end .btn{border-color:#fff}.end .btn.main{background:#0b0b0b;border-color:#0b0b0b}.end .btn:hover{background:#fff;color:#111}
+footer{padding:40px var(--out) 48px var(--in);color:#d6d2ce;font-size:16px}
+footer dl{margin:0;display:grid;gap:18px}
+footer dt{color:var(--mute);font-size:14px}footer dd{margin:0}
+footer a{text-underline-offset:4px;display:inline-block;padding:4px 0}
+
+@media(min-width:760px){
+  :root{--wide:128px;--rail:calc(max(5vw,(100vw - 1120px)/2));--in:calc(var(--rail) + 64px);--out:max(5vw,calc((100vw - 1120px)/2));--top:72px}
+  .top{flex-wrap:nowrap}.top nav{width:auto;gap:30px}.logo{font-size:25px}
+  .top nav a{line-height:69px;font-size:16px}
+  .hero{align-items:center}
+  .photo{left:38%}
+  .photo img{object-position:50% 32%}
+  .photo::after{background:linear-gradient(to right,#0b0b0b,rgba(11,11,11,.45) 26%,transparent 52%),linear-gradient(to top,#0b0b0b,transparent 30%),radial-gradient(75% 70% at 55% 40%,transparent 45%,rgba(11,11,11,.7))}
+  .say{padding-bottom:0}
+  h1{font-size:clamp(56px,7.2vw,104px)}
+  .say p{font-size:18px;margin-top:22px;max-width:22em}.say .cta{margin-top:30px}
+  section{padding-top:120px}
+  h2{font-size:40px;margin-bottom:36px}
+  .creed{padding-top:150px;padding-bottom:60px}
+  .bio{display:grid;grid-template-columns:1.15fr 1fr;gap:20px 64px}
+  .bio p:first-child{font-size:25px;grid-row:1/3}.bio p+p{margin:0}
+  .lv{display:grid;grid-template-columns:minmax(180px,1fr) 2fr;align-items:center;padding:30px 0}
+  .lv h3{font-size:56px;margin:0}.lv li{font-size:19px}
+  .fit ul{display:grid;grid-template-columns:1fr 1fr;column-gap:48px}
+  .fit li{font-size:23px;padding:24px 0}.fit li:nth-last-child(2){border-bottom:1px solid var(--line)}
+  .steps li{display:grid;grid-template-columns:120px 1fr;align-items:start;padding-bottom:56px}
+  .steps li::before{font-size:104px;margin:0;line-height:.9}
+  .steps b{font-size:30px}.steps span{font-size:18px}
+  .faq{max-width:820px}
+  .end{padding-top:96px;padding-bottom:92px}
+  footer dl{grid-template-columns:1fr 1.6fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* 光絲蓋在底色上、文字下 */
+.body section{position:relative}
+.steps li:last-child{padding-bottom:20px}
+
+/* 前往課程 */
+.next{padding-top:56px}
+.next a{display:flex;align-items:center;justify-content:space-between;gap:16px;border:1.5px solid #f1efec;padding:18px 20px;font-weight:700;font-size:20px;text-decoration:none;transition:background .2s,color .2s}
+.next a:hover{background:#fff;color:#111}
+.arrow{width:11px;height:11px;flex:none;border:solid currentColor;border-width:2.5px 2.5px 0 0;transform:rotate(45deg)}
+
+/* 課程頁 */
+.hero.low{height:auto;min-height:0;display:block;padding:170px 0 0}
+.hero.low .say p{font-size:18px}
+.note{margin-top:4px;color:#d6d2ce}
+.pair{margin-top:22px;max-width:460px}
+.plain b{font-size:20px}
+.plain li{border-top:1px solid var(--line);padding:16px 0;display:grid;grid-template-columns:34px 1fr}
+.plain li::before{font-size:26px;line-height:1.1;margin:0;color:var(--red)}
+.plain li:last-child{border-bottom:1px solid var(--line);padding-bottom:16px}
+.stage{padding:26px 0}
+.stage b{display:block;font:900 clamp(30px,8.8vw,64px)/1.25 "Noto Sans TC",sans-serif}
+.stage span{display:block;color:#cfcbc7;margin-top:6px}
+.fitplan a{display:grid;grid-template-columns:84px 1fr auto;align-items:center;gap:12px;text-decoration:none;padding:20px 0;border-top:1px solid var(--line)}
+.fitplan a:last-child{border-bottom:1px solid var(--line)}
+.fitplan b{font:700 44px/1 Oswald,sans-serif}.fitplan b small{font:500 16px "Noto Sans TC",sans-serif;margin-left:5px}
+.fitplan span{font-weight:700}.fitplan .arrow{color:var(--red);margin-right:6px}
+.fitplan a:hover b,.fitplan a:hover span{color:#ff6a5f}
+@media(max-width:759px){.top nav{justify-content:space-between;gap:8px}}
+@media(min-width:760px){
+  .next{padding-top:90px}.next a{max-width:560px;font-size:23px;padding:24px 26px}
+  .hero.low{padding-top:250px}.hero.low .say p{font-size:20px}
+  .plain li{grid-template-columns:70px 1fr;padding:24px 0}.plain li::before{font-size:40px;line-height:1}.plain b{font-size:24px}
+  .plain li:last-child{padding-bottom:24px}
+  .stage{padding:34px 0}.stage span{font-size:19px}
+  .fitplan a{grid-template-columns:180px 1fr auto;padding:28px 0}.fitplan b{font-size:68px}.fitplan span{font-size:21px}
+}
