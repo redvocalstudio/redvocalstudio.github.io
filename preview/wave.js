@@ -4,7 +4,7 @@
   const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
   document.documentElement.classList.add('js');
   const hero = $('.hero'), img = $('.photo img'), body = $('.body');
-  const lead = $('#lead'), side = $('#wave canvas');
+  const lead = $('#lead'), side = $('#wave canvas'), flat = hero.matches('.flat');
   const small = () => innerWidth < 760;
   const N = 26, strands = Array.from({ length: N }, (_, i) => i / (N - 1) * 2 - 1);
   let F = .02; // 波長：電腦版拉長一點
@@ -25,6 +25,7 @@
   function measure() {
     F = small() ? .021 : .0125;
     const h = hero.getBoundingClientRect();
+    if (flat) { const y = small() ? 46 : 74, w = h.width; g = [[w + 30, y - 14], [w * .62, y + 40], [w * .34, y - 44], [-30, y + 6]]; g.h = h.height; return; }
     top0 = body.getBoundingClientRect().top + scrollY; H = body.offsetHeight;
     railX = parseFloat(getComputedStyle(side).marginLeft) + side.clientWidth / 2;
     peaks = $$('.creed p, .body h2, .stage, .steps:not(.plain) li').map(e => {
@@ -55,14 +56,14 @@
       const X = q(0), Y = q(1), vx = v(0), vy = v(1), l = Math.hypot(vx, vy) || 1;
       if (i) len += Math.hypot(X - lx, Y - ly);
       lx = X; ly = Y;
-      const open = Math.sin(Math.PI * Math.min(1, (img ? k : k * .75 + .25) ** .8)) ** 1.4;
+      const open = flat ? .72 : Math.sin(Math.PI * Math.min(1, (img ? k : k * .75 + .25) ** .8)) ** 1.4;
       pts.push([X, Y, -vy / l, vx / l, len, open * (.8 + .2 * Math.sin(k * 9 - ph * 1.7))]);
     }
-    const amp = small() ? 42 : 66;
+    const amp = small() ? (flat ? 30 : 42) : 66;
     const path = s => {
       x.beginPath();
       for (const a of pts) { const o = off(s, a[4], ph, a[5] * amp + 1.6); x.lineTo(a[0] + a[2] * o, a[1] + a[3] * o); }
-      const L = pts[M], n = Math.ceil((p.h - L[1]) / 8); // 直直往下接到內文
+      const L = pts[M], n = flat ? 0 : Math.ceil((p.h - L[1]) / 8); // 直直往下接到內文
       for (let i = 1; i <= n; i++) x.lineTo(L[0] + L[2] * off(s, L[4] + i * 8, ph, 1.6), L[1] + i * 8);
     };
     x.lineWidth = 9; x.strokeStyle = 'rgba(224,40,32,.05)';
@@ -103,8 +104,8 @@
   function refresh() { measure(); onScroll(); draw(still ? 900 : performance.now()); }
   addEventListener('scroll', () => { onScroll(); if (still) draw(900); }, { passive: true });
   const io = new IntersectionObserver(es => { for (const e of es) seen[e.target === hero ? 'hero' : 'body'] = e.isIntersecting; if (still) draw(900); });
-  io.observe(hero); io.observe(body);
-  const ro = new ResizeObserver(refresh); ro.observe(body); ro.observe(hero);
+  io.observe(hero); if (body) io.observe(body);
+  const ro = new ResizeObserver(refresh); if (body) ro.observe(body); ro.observe(hero);
   addEventListener('resize', refresh);
   if (img && !img.complete) img.addEventListener('load', refresh);
   refresh();

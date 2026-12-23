@@ -115,6 +115,13 @@ footer a{text-underline-offset:4px;display:inline-block;padding:4px 0}
   footer dl{grid-template-columns:1fr 1.6fr 1fr}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* 換頁淡入、按下去的回饋 */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.28s}
+.top{view-transition-name:top}
+.btn,.next a{transition:background .2s,color .2s,border-color .2s,transform .12s}
+.btn:active,.next a:active{transform:scale(.98)}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 /* 光絲蓋在底色上、文字下 */
 .body section{position:relative}
 .steps li:last-child{padding-bottom:20px}
