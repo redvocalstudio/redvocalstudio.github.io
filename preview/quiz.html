@@ -63,6 +63,20 @@ button,.btn{font:inherit;font-weight:700;color:inherit;cursor:pointer;border-rad
   <section id="start">
     <h1>測出你的歌唱人格</h1>
     <p>10 題，大約 1～2 分鐘。沒有標準答案，憑直覺選就好。</p>
+    <div id="asAcct" hidden>
+      <p class="next" id="acctMsg" role="status" style="margin:0"></p>
+      <button class="primary" type="button" id="acctGo" disabled>開始測驗</button>
+      <button class="link" type="button" id="notMe">不是我，換人測</button>
+    </div>
+    <form id="login" novalidate hidden>
+      <label for="phone">手機號碼或帳號</label>
+      <input id="phone" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20">
+      <label for="pin">密碼（4 位數字）</label>
+      <input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+      <p class="err" id="loginErr" role="alert" hidden></p>
+      <button class="primary" type="submit" id="loginGo">登入並開始測驗</button>
+      <button class="link" type="button" id="toGuest">還沒買過課，直接測驗</button>
+    </form>
     <form id="info" novalidate>
       <label for="name">姓名或稱呼</label>
       <input id="name" maxlength="30" autocomplete="name">
@@ -70,6 +84,7 @@ button,.btn{font:inherit;font-weight:700;color:inherit;cursor:pointer;border-rad
       <input id="contact" maxlength="60">
       <p class="err" id="infoErr" role="alert" hidden></p>
       <button class="primary" type="submit">開始測驗</button>
+      <button class="link" type="button" id="toLogin">我買過課，用帳號登入測驗</button>
     </form>
     <p class="mute" style="margin-top:16px">送出後，Red 會看到你的資料和答案，只用來分析歌唱人格和課程聯絡，不會公開或提供給別人。想刪除資料，隨時傳 LINE 給 Red 就可以。</p>
   </section>
@@ -95,6 +110,7 @@ button,.btn{font:inherit;font-weight:700;color:inherit;cursor:pointer;border-rad
     <h1 class="role" id="role" tabindex="-1"></h1>
     <p class="mute" id="sub"></p>
     <div id="who"></div>
+    <p class="mute" id="savedNote" hidden>結果已經存到你的帳號，隨時可以在 <a href="app.html#me" style="color:inherit">我的堂數</a> 看到。</p>
     <div class="next">
       <h2>想知道怎麼練最適合你？</h2>
       <p style="margin:0">完整報告會告訴你優勢、容易卡住的地方和適合的練習方式。上體驗課時，Red 會帶你一起看。</p>
@@ -106,7 +122,7 @@ button,.btn{font:inherit;font-weight:700;color:inherit;cursor:pointer;border-rad
   </section>
 </main>
 <script src="../quiz/scoring.js"></script>
-<script src="demo.js?v=8"></script>
+<script src="demo.js?v=9"></script>
 <script>
 (() => {
   'use strict';
@@ -122,12 +138,18 @@ button,.btn{font:inherit;font-weight:700;color:inherit;cursor:pointer;border-rad
   const $ = id => document.getElementById(id);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const newRid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
-  const blank = () => ({ name: '', contact: '', answers: S.QUESTIONS.map(() => null), i: 0, step: 'start', rid: newRid(), result: null });
+  const blank = () => ({ name: '', contact: '', answers: S.QUESTIONS.map(() => null), cred: null, i: 0, step: 'start', rid: newRid(), result: null });
   // 進度存在這個分頁：切去別的 App 再回來，不用重填
   let st = blank();
   try { const old = JSON.parse(sessionStorage.getItem('pv-quiz')); if (old && old.answers && old.answers.length === S.TOTAL) st = old; } catch (e) {}
   const keep = () => { try { sessionStorage.setItem('pv-quiz', JSON.stringify(st)); } catch (e) {} };
   let locked = false;
+  const AUTH = window.PV || localStorage; // 預約網站「記住我」存的帳號
+  // 從「我的堂數」按過來：用同一個帳號，重新開始一次
+  let from = null;
+  try { from = JSON.parse(sessionStorage.getItem('red-quiz-as') || 'null'); sessionStorage.removeItem('red-quiz-as'); } catch (e) {}
+  if (from) { st = blank(); st.name = ' '; }
+  const saved = () => { try { const a = JSON.parse(AUTH.getItem('red-auth') || 'null'); return a && a.exp > Date.now() ? { phone: a.phone, pin: a.pin } : null; } catch (e) { return null; } };
 
   function show(step, focus) {
     st.step = step; keep();
@@ -142,7 +164,53 @@ button,.btn{font:inherit;font-weight:700;color:inherit;cursor:pointer;border-rad
     const bad = !st.name ? ['name', '請填姓名或稱呼。'] : !st.contact ? ['contact', '請填 LINE 名稱或手機號碼，Red 才知道你是誰。'] : null;
     $('infoErr').hidden = !bad;
     if (bad) { $('infoErr').textContent = bad[1]; $(bad[0]).focus(); return; }
-    question();
+    st.cred = null;
+    begin();
+  });
+
+  /* 用買課的帳號測驗：結果會存到「我的堂數」 */
+  const startView = v => { ['asAcct', 'login', 'info'].forEach(k => { $(k).hidden = k !== v; }); };
+  const begin = () => { if (st.answers.every(S.isOpt)) send(); else question(); }; // 送出時才發現要重新登入：不用再作答一次
+  async function login(cred) { // 成功回傳 null，失敗回傳訊息
+    let r = null;
+    try { r = await call('myAccount', cred); } catch (e) { return '連線不太穩，請再試一次。'; }
+    if (!r.ok) return r.code === 'nobuy' ? '找不到這個帳號。還沒買過課的話，直接測驗就可以。' : r.msg;
+    st.cred = cred; st.name = r.name || cred.phone; keep();
+    return null;
+  }
+  function askLogin(msg, phone) {
+    startView('login');
+    if (phone) $('phone').value = phone;
+    $('loginErr').hidden = !msg; $('loginErr').textContent = msg || '';
+  }
+  async function useSaved(cred) {
+    startView('asAcct');
+    $('acctMsg').textContent = '正在確認你的帳號…';
+    const bad = await login(cred);
+    if ($('asAcct').hidden) return; // 等待時已經改用別的方式
+    if (bad) return askLogin(bad, cred.phone);
+    hello();
+  }
+  function hello() {
+    startView('asAcct');
+    $('acctMsg').textContent = st.name + '，你已經登入了。測完可以在「我的堂數」看到結果。';
+    $('acctGo').disabled = false;
+  }
+  $('acctGo').addEventListener('click', begin);
+  $('notMe').addEventListener('click', () => { st = blank(); keep(); $('name').value = $('contact').value = ''; startView('info'); $('name').focus(); });
+  $('toLogin').addEventListener('click', () => { askLogin('', AUTH.getItem('red-phone') || ''); $($('phone').value ? 'pin' : 'phone').focus(); });
+  $('toGuest').addEventListener('click', () => { st.cred = null; startView('info'); $('name').focus(); });
+  $('login').addEventListener('submit', async e => {
+    e.preventDefault();
+    const cred = { phone: $('phone').value.trim(), pin: $('pin').value.trim() };
+    if (!cred.phone || !/^\d{4}$/.test(cred.pin)) { askLogin('請輸入手機號碼（或帳號）和 4 位數密碼。'); return; }
+    $('loginGo').disabled = true; $('loginGo').textContent = '登入中…';
+    const bad = await login(cred);
+    $('loginGo').disabled = false; $('loginGo').textContent = '登入並開始測驗';
+    if ($('login').hidden) return;
+    if (bad) { askLogin(bad); return; }
+    $('pin').value = '';
+    hello(); begin();
   });
 
   function question() {
@@ -160,7 +228,7 @@ button,.btn{font:inherit;font-weight:700;color:inherit;cursor:pointer;border-rad
       b.addEventListener('click', () => pick(k, b));
       box.append(b);
     });
-    $('back').textContent = st.i ? '← 上一題' : '← 修改姓名';
+    $('back').textContent = st.i ? '← 上一題' : st.cred ? '← 回到開始' : '← 修改姓名';
     show('quiz', 'q');
   }
   function pick(k, b) {
@@ -175,12 +243,12 @@ button,.btn{font:inherit;font-weight:700;color:inherit;cursor:pointer;border-rad
   }
   $('back').addEventListener('click', () => {
     if (locked) return;
-    if (st.i) { st.i--; question(); } else show('start', 'name');
+    if (st.i) { st.i--; question(); } else show('start', st.cred ? 'acctGo' : 'name');
   });
 
-  function call(data) {
+  function call(fn, data) {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 30000);
-    return fetch(API, { method: 'POST', body: JSON.stringify({ fn: 'saveQuiz', data }), credentials: 'omit', redirect: 'follow', signal: ctl.signal })
+    return fetch(API, { method: 'POST', body: JSON.stringify({ fn, data }), credentials: 'omit', redirect: 'follow', signal: ctl.signal })
       .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(r => { if (!r || r.error || r.busy) throw new Error('retry'); return r; })
       .finally(() => clearTimeout(t));
@@ -193,15 +261,16 @@ button,.btn{font:inherit;font-weight:700;color:inherit;cursor:pointer;border-rad
     $('sendTitle').textContent = '正在分析…';
     $('sendMsg').textContent = '請先不要離開這個畫面。';
     show('sending', 'sendTitle');
-    const data = { name: st.name, contact: st.contact, answers: st.answers, rid: st.rid };
+    const data = Object.assign({ name: st.name, contact: st.contact, answers: st.answers, rid: st.rid }, st.cred);
     let r = null;
     for (let n = 1; n <= 3 && !r; n++) { // 同一個編號重送，後端不會重複存
-      try { r = await call(data); } catch (e) {
+      try { r = await call('saveQuiz', data); } catch (e) {
         if (n < 3) { $('sendMsg').textContent = '連線不太穩，正在再試一次…'; await new Promise(ok => setTimeout(ok, n * 2000)); }
       }
     }
     busy = false;
     if (r && r.ok) { st.result = { role: r.role, sub: r.sub, types: r.types }; done(); return; }
+    if (r && (r.code === 'login' || r.code === 'nobuy')) { const p = st.cred && st.cred.phone; st.cred = null; show('start'); askLogin(r.msg + '你的答案都還在，登入後就會送出。', p); return; }
     $('sendTitle').textContent = '還沒送出成功';
     $('sendMsg').textContent = r ? r.msg : '網路連線不穩，你的答案都還在，請再送一次。';
     $('retry').hidden = $('fix').hidden = false;
@@ -214,6 +283,7 @@ button,.btn{font:inherit;font-weight:700;color:inherit;cursor:pointer;border-rad
     $('hello').textContent = st.name + '，你的歌唱人格是';
     $('role').textContent = r.role;
     $('sub').textContent = r.sub;
+    $('savedNote').hidden = !st.cred;
     $('arts').textContent = ''; $('who').textContent = '';
     r.types.forEach(k => {
       const img = el('img'); img.src = '../quiz/' + k.toLowerCase() + '.svg'; img.alt = ''; img.width = img.height = 112;
@@ -226,13 +296,15 @@ button,.btn{font:inherit;font-weight:700;color:inherit;cursor:pointer;border-rad
     show('done', 'role');
   }
   $('again').addEventListener('click', () => {
-    const o = st; st = blank(); st.name = o.name; st.contact = o.contact; question();
+    const o = st; st = blank(); st.name = o.name; st.contact = o.contact; st.cred = o.cred; question();
   });
 
-  $('name').value = st.name; $('contact').value = st.contact;
+  if (st.cred) hello(); else { $('name').value = st.name; $('contact').value = st.contact; }
   if (st.step === 'quiz') question();
   else if (st.step === 'sending') send();
   else if (st.step === 'done' && st.result) done();
+  else if (!st.cred && !st.name) { const a = saved(); if (a) useSaved(a); }
+  if (from) useSaved(from);
 })();
 </script>
 <script src="wave.js?v=8"></script>

@@ -47,7 +47,7 @@
       save();
       return { ok: true, pay: { method: '轉帳', amount, original: p.price, coupon: c ? c.code : '', n: p.n, hours: 4, bank: BANK, exp: later(6) } };
     },
-    myAccount: () => ({ ok: true, name: db.name, left: db.left, unpaid: db.buys.filter(b => b.status === 'unpaid').length, exp: later(6), trial: null, vip: null,
+    myAccount: () => ({ ok: true, quiz: db.quiz || null, name: db.name, left: db.left, unpaid: db.buys.filter(b => b.status === 'unpaid').length, exp: later(6), trial: null, vip: null,
       profile: { level: '有一點基礎', goals: ['興趣'], source: 'Instagram', parent: '' },
       lessons: db.lessons.slice().sort((a, b) => a.date + a.time < b.date + b.time ? -1 : 1), buys: db.buys.slice(0, 10),
       line: Object.assign({ bound: db.bound, code: '123456' }, LINE) }),
@@ -80,10 +80,16 @@
   } } };
   // 測驗頁：在這台裝置直接算結果；任何網路送出都擋下來
   window.fetch = (u, o) => {
-    const S = window.RVSScoring, d = JSON.parse((o && o.body) || '{}');
+    const S = window.RVSScoring, d = JSON.parse((o && o.body) || '{}'), f = d.data || {};
+    const back = r => new Promise(done => setTimeout(() => done(new Response(JSON.stringify(r))), 700));
+    if (S && d.fn === 'myAccount') return back(F.myAccount(f));
     if (!S || d.fn !== 'saveQuiz') return Promise.reject(new Error('demo'));
-    const p = S.personality(d.data.answers);
-    return new Promise(done => setTimeout(() => done(new Response(JSON.stringify({ ok: true, role: p.role, sub: p.sub, types: p.primary }))), 700));
+    const p = S.personality(f.answers), r = { role: p.role, sub: p.sub, types: p.primary };
+    if (f.phone) { db.quiz = Object.assign({ date: ymd(new Date()) }, r); save(); }
+    let list = []; try { list = JSON.parse(PV.getItem('quizzes') || '[]'); } catch (e) {} // 給測試版分析系統看
+    list.push({ id: f.rid, date: ymd(new Date()).replace(/\//g, '-'), name: f.phone ? db.name : f.name, contact: f.phone || f.contact, account: f.phone || '', answers: f.answers });
+    PV.setItem('quizzes', JSON.stringify(list.slice(-30)));
+    return back(Object.assign({ ok: true }, r));
   };
   // 頁面大標題跟著分頁換
   const title = document.getElementById('pageTitle');

@@ -174,3 +174,13 @@ input::placeholder,textarea::placeholder{color:#8b8683}
 .quizpage h1{text-wrap:balance}
 @media(max-width:389px){.top nav a,.top nav .tab{font-size:14px}}
 @media(max-width:345px){.top nav a,.top nav .tab{font-size:13px}header.top nav{gap:4px}}
+
+/* 我的歌唱人格 */
+.persona{display:flex;gap:20px;align-items:center;background:var(--card);padding:20px}
+.persona .parts{display:flex;gap:8px;flex:none}
+.persona img{width:72px;height:72px;display:block}
+.persona .many{flex-wrap:wrap;width:104px}
+.persona .many img{width:48px;height:48px}
+.persona b{display:block;font-size:22px;line-height:1.35}
+.persona p{margin:2px 0 6px}
+.persona a{display:inline-block;padding:8px 0;font-weight:700;color:var(--ink);text-underline-offset:4px}

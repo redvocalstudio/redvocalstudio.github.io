@@ -292,7 +292,7 @@ legend{font-size:14px;font-weight:500;margin:14px 0 6px;padding:0}
 .payrow b{font:500 18px Oswald,"Noto Sans TC",sans-serif;letter-spacing:.03em;overflow-wrap:anywhere}
 .copy{background:none;border:1.5px solid var(--ink);padding:6px 12px;min-height:40px;cursor:pointer;font-size:14px;flex:none}
 </style>
-<link rel="stylesheet" href="app.css?v=8"><link rel="stylesheet" href="test.css?v=1">
+<link rel="stylesheet" href="app.css?v=9"><link rel="stylesheet" href="test.css?v=1">
 </head>
 <body>
 <div class="test">測試版：時段是假資料，不會真的送出</div>
@@ -487,6 +487,7 @@ legend{font-size:14px;font-weight:500;margin:14px 0 6px;padding:0}
         <p class="notice" id="m-msg" role="status"></p>
         <div id="m-list"></div>
         <p class="hint r-cancel"></p>
+        <div id="m-quiz"></div>
         <h3>購買紀錄</h3>
         <div id="m-buys"></div>
       </div>
@@ -549,7 +550,7 @@ legend{font-size:14px;font-weight:500;margin:14px 0 6px;padding:0}
 </div>
 
 
-<script src="demo.js?v=8"></script>
+<script src="demo.js?v=9"></script>
 <script>
 {
   const $ = s => document.querySelector(s);
@@ -924,6 +925,30 @@ legend{font-size:14px;font-weight:500;margin:14px 0 6px;padding:0}
   }
 
   /* ----- 登入帶入：買過的學生不用重填基本資料 ----- */
+  /* 我的歌唱人格 */
+  function renderQuiz(q) {
+    const box = $('#m-quiz');
+    box.textContent = '';
+    box.appendChild(el('h3', null, '我的歌唱人格'));
+    const card = el('div', 'persona');
+    if (q) {
+      const arts = el('div', q.types.length > 2 ? 'parts many' : 'parts');
+      q.types.forEach(k => { const i = el('img'); i.src = '../quiz/' + k.toLowerCase() + '.svg'; i.alt = ''; i.width = i.height = 72; arts.appendChild(i); });
+      card.appendChild(arts);
+    }
+    const t = el('div');
+    t.appendChild(el('b', null, q ? q.role : '還沒有測驗結果'));
+    t.appendChild(el('p', 'hint', q ? q.sub : '10 題憑直覺選，1～2 分鐘就知道你是哪一種。'));
+    if (q) t.appendChild(el('p', 'hint', q.date + ' 測驗'));
+    const a = el('a', null, q ? '再測一次' : '開始測驗');
+    a.href = 'quiz.html';
+    // 沒勾「記住我」也不用在測驗頁再登入一次：只帶到這個分頁的下一頁
+    a.addEventListener('click', () => { try { if (lastMe) sessionStorage.setItem('red-quiz-as', JSON.stringify(lastMe.cred)); } catch (e) {} });
+    t.appendChild(a);
+    card.appendChild(t);
+    box.appendChild(card);
+  }
+
   let lastMe = null;   // 這次開網頁已登入的帳號 { r, cred }
   let buyAs = '';      // 購買表單目前帶入的是哪個帳號
   let autoTried = false;
@@ -1303,6 +1328,7 @@ legend{font-size:14px;font-weight:500;margin:14px 0 6px;padding:0}
   function showMe(r, cred) {
     lastMe = { r: r, cred: cred };
     $('#m-left').textContent = r.left;
+    renderQuiz(r.quiz);
     $('#m-offer').hidden = !r.trial && !r.vip;
     if (r.vip) $('#m-offer').textContent = '⭐ 永久優惠價：' + r.vip.map(v => v.n + ' 堂 ' + money(v.price)).join('、') + '（限本人使用）';
     if (r.trial) $('#m-offer').textContent = '🎁 體驗生優惠：購買 ' + r.trial.n + ' 堂 ' + money(r.trial.price) + '（原價 ' + money(r.trial.original) + '），到 ' + r.trial.until + ' 為止。';
