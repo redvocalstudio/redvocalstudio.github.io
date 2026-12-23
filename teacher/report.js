@@ -39,8 +39,27 @@
   var TIPS = { info: {}, stages: [], ask: [] };
   var DISCLAIMER = '本報告的人格分析為 Red Vocal Studio 自訂的歌唱偏好分類，僅供教學參考，並非正式心理診斷。';
   var TEXT_FIELDS = [['strengths', '你的優勢'], ['stuck', '容易卡住的地方'], ['training', '適合你的練習方式'], ['next', '你的下一步'], ['comment', '老師評語']];
-  // 體驗課當場填的三格，印在老師評語最上面；沒填就不顯示
-  var NOTE_FIELDS = [['keep', '最想保留的聲音'], ['fix', '這次先改這一句'], ['compare', '下次比較的錄音']];
+
+  /* 老師評語：只談人格（怎麼跟唱歌相處），不談唱歌問題 */
+  var PORTRAIT = {
+    A: { who: '你唱歌的安心感，來自一次又一次的累積。', more: '別人看到的是你準備得很好，背後是你願意花時間，把一件事做到安心為止。', blind: '你對自己有要求，常常先看到還不夠好的地方，忘了自己已經走了多遠。', gift: '踏實和真誠', go: '接下來，我想陪你把這份踏實，變成敢把心裡的話唱出來的勇氣。' },
+    B: { who: '你是帶著好奇心在唱歌的人。', more: '別人覺得好聽就停在那裡，你會想知道為什麼好聽，所以不容易被一種唱法限制。', blind: '你習慣先想清楚才開口，有時候感受留在心裡，沒有唱出來。', gift: '想法和觀點', go: '接下來，我想陪你把理解變成感受，讓別人聽見你為什麼想唱這首歌。' },
+    C: { who: '你的耳朵很敏銳，一個音色、一個尾音，就能讓你停下來聽。', more: '你不需要太多解釋，聽到了、感覺到了，就會想跟著唱。', blind: '你很會欣賞別人的聲音，有時候也因此忘了，自己的聲音也有特別的地方。', gift: '細膩和質感', go: '接下來，我想陪你從喜歡別人的聲音，走到喜歡自己的聲音。' },
+    D: { who: '對你來說，唱歌就是在說自己的故事。', more: '一句歌詞，就可能讓你想起某個人、某段時間，你也願意把真實的感受放進歌裡。', blind: '你的感受很滿，有時候自己已經很感動了，別人還來不及跟上。', gift: '溫度和故事', go: '接下來，我想陪你把這份感動傳出去，讓聽的人也走進你的歌裡。' }
+  };
+  function portrait(ps, name) {
+    var P = ps.primary.map(function (k) { return PORTRAIT[k]; }), role = function (k) { return S.TYPES[k].role; };
+    if (ps.kind === 'single') {
+      return name + '，你是「' + ps.role + '」。' + P[0].who + P[0].more + P[0].blind + '你帶給歌的，是' + P[0].gift + '。' +
+        (ps.secondary.length ? '你身上也有' + ps.secondary.map(role).join('和') + '的一面，會讓你的歌多一種樣子。' : '') + P[0].go;
+    }
+    if (ps.kind === 'mixed') {
+      return name + '，你同時是' + ps.primary.map(role).join('和') + '。' + P[0].who + '同時，' + P[1].who + '所以你帶給歌的，有' + P[0].gift + '，也有' + P[1].gift +
+        '。這兩面有時候會拉扯，不知道該聽哪一邊的，但你不用只選一個，不同的歌可以由不同的你來唱。接下來，我想陪你讓這兩面互相幫忙，唱出只屬於你的樣子。';
+    }
+    return name + '，你的選擇很平均，' + ps.primary.map(role).join('、') + '的特質你都有。你不會只用一種方式靠近一首歌，換一首歌，就可能換一個你。' +
+      '這樣的彈性很難得，不過選擇多了，有時候也會不確定哪一個才是自己。你帶給歌的，是豐富和變化。接下來，我想陪你找出最有感覺的那一面，讓別人一聽就知道是你。';
+  }
 
   /** 依人格自動產生的文字 */
   function autoTexts(rec, studentName) {
@@ -58,12 +77,7 @@
       }).join('\n');
     });
     if (!ps.complete) out.comment = '';
-    else {
-      out.comment = (studentName || '你') + '，你的歌唱人格是「' + ps.role + '」（' + ps.sub + '），' +
-        (ps.kind === 'balanced' ? '各種練習方式你都能接受，我們可以多方嘗試，找出最有感的一種' :
-          '很適合' + ps.primary.map(function (k) { return TYPE_INFO[k].learn; }).join('，也適合')) +
-        '。接下來我們會用適合你的方式，一起找到屬於你的聲音！';
-    }
+    else out.comment = portrait(ps, studentName || '同學');
     return out;
   }
 
@@ -383,22 +397,11 @@
     y = Math.max(l, r) + 8 * k;
     s += sectionTitle(48, y, '老師評語', "TEACHER'S NOTE");
     y += 16;
-    var cm = wrap(texts.comment || '', fs, W - 96 - 44), lw = 118 * k, notes = [], gap = 0;
-    NOTE_FIELDS.forEach(function (f) {
-      if (!String(rec[f[0]] || '').trim()) return;
-      wrap(String(rec[f[0]]).trim(), fs, W - 96 - 44 - lw).forEach(function (l, i) { notes.push({ label: i ? '' : f[1], t: l.t }); });
-    });
-    if (!texts.comment) cm = [];
-    if (notes.length && cm.length) gap = 8 * k;
-    var boxH = r2(Math.max(cm.length + notes.length, 2) * lh + gap + 28 * k);
+    var cm = wrap(texts.comment || '', fs, W - 96 - 44);
+    var boxH = r2(Math.max(cm.length, 2) * lh + 28 * k);
     s += '<rect x="48" y="' + r2(y) + '" width="' + (W - 96) + '" height="' + boxH + '" rx="10" fill="' + SOFT + '"/>';
     s += '<rect x="48" y="' + r2(y) + '" width="4" height="' + boxH + '" fill="' + WINE + '"/>';
-    notes.forEach(function (n, i) {
-      var ny = y + 24 * k + i * lh;
-      if (n.label) s += txt(72, ny, n.label, { size: fs, weight: 700, fill: WINE });
-      s += txt(72 + lw, ny, n.t, { size: fs });
-    });
-    cm.forEach(function (ln, i) { s += txt(72 + ln.x, y + 24 * k + gap + (notes.length + i) * lh, ln.t, { size: fs }); });
+    cm.forEach(function (ln, i) { s += txt(72 + ln.x, y + 24 * k + i * lh, ln.t, { size: fs }); });
     y += boxH + 20;
     s += txt(48, y, CORE, { size: 14, weight: 700, fill: WINE });
     s += txt(W - 48, y, '— Red', { size: 14, weight: 700, fill: WINE, anchor: 'end' });
@@ -426,6 +429,6 @@
 
   window.RVSReport = {
     autoTexts: autoTexts, teacherTips: teacherTips, buildPages: buildPages, characterSVG: characterSVG,
-    TEXT_FIELDS: TEXT_FIELDS, NOTE_FIELDS: NOTE_FIELDS, CORE: CORE, setTips: setTips, tips: tips, DISCLAIMER: DISCLAIMER, WINE: WINE, W: W, H: H
+    TEXT_FIELDS: TEXT_FIELDS, CORE: CORE, setTips: setTips, tips: tips, DISCLAIMER: DISCLAIMER, WINE: WINE, W: W, H: H
   };
 })();

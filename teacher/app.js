@@ -399,10 +399,6 @@
       }).join('') + '</div></div>';
     });
     h += '</div>';
-    h += '<div class="card"><h2>今天上課的重點</h2><p class="muted" style="margin-top:-6px">會印在報告的「老師評語」最上面，沒填的不會顯示。</p>' + R.NOTE_FIELDS.map(function (f, i) {
-      return '<div class="tx"><label class="f" for="f-' + f[0] + '">' + f[1] + '</label><input type="text" id="f-' + f[0] + '" data-field="' + f[0] + '" maxlength="60" value="' + esc(d[f[0]] || '') + '" placeholder="' +
-        ['例：主歌的說話感很自然', '例：副歌第一句，尾音放輕', '例：今天錄的副歌第二遍'][i] + '"></div>';
-    }).join('') + '</div>';
     h += '<div class="card"><h2>報告文字</h2><p class="muted" style="margin-top:-6px">依歌唱人格自動產生，可以直接修改。改過的欄位不會再被自動覆蓋。</p>';
     TEXT_FIELDS.forEach(function (f) {
       h += '<div class="tx"><div class="row"><label class="f" style="margin:0" for="t-' + f[0] + '">' + f[1] + '</label><span id="ed-' + f[0] + '"></span></div>' +
