@@ -37,11 +37,10 @@
       const y = c * .5;
       g = [[h.width + 30, y - 30], [h.width * .55, y + 40], [x, y - 60], [x, c + 30]];
     } else {
-      const b = img.getBoundingClientRect(), pos = getComputedStyle(img).objectPosition.split(' ').map(parseFloat);
-      const s = Math.max(b.width / 900, b.height / 1200);
-      const mx = b.left - h.left + (b.width - 900 * s) * pos[0] / 100 + 385 * s, my = b.top - h.top + (b.height - 1200 * s) * pos[1] / 100 + 414 * s;
-      g = small() ? [[mx, my], [mx - (mx - x) * .55, my - 34], [x, my - 20], [x, my + (mx - x) * .8 + 70]]
-        : [[mx, my], [mx - (mx - x) * .3, c - 130], [x, c - 130], [x, c + 20]];
+      // 不碰到人：手機從右邊、標題上方流進來；電腦和矮螢幕手機從左邊暗處的上緣落下
+      const low = c - 125 > .42 * Math.max(h.width * 4 / 3, h.height); // 手的下方還有空間
+      g = small() && low ? [[h.width + 30, c - 78], [h.width * .6, c - 20], [x, c - 120], [x, c + 30]]
+        : [[h.width * (small() ? .3 : .44), -40], [h.width * .36, c * .75], [x, c * .2], [x, c + 20]];
     }
     g.h = h.height;
   }
