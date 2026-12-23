@@ -1,0 +1,5 @@
+/* 只給測試版用：提醒固定在最上面，搬到正式網站時不要帶走 */
+.test{position:sticky;top:0;z-index:6;height:28px;overflow:hidden;white-space:nowrap;font-weight:700;view-transition-name:test}
+.top{top:28px}
+html{scroll-padding-top:138px}
+@media(max-width:345px){.test{font-size:12px}}
