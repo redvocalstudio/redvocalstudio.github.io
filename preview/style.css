@@ -116,6 +116,9 @@ footer a{text-underline-offset:4px;display:inline-block;padding:4px 0}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* 換頁淡入、按下去的回饋 */
+@media(max-width:389px){.top nav a,.top nav .tab{font-size:14px}}
+@media(max-width:345px){.top nav a,.top nav .tab{font-size:13px}header.top nav{gap:4px}}
+
 @view-transition{navigation:auto}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.28s}
 .top{view-transition-name:top}

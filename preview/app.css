@@ -15,6 +15,9 @@ a{color:inherit}
 .top nav a:hover{color:#fff}
 
 /* 換頁淡入、按下去的回饋 */
+@media(max-width:389px){.top nav a,.top nav .tab{font-size:14px}}
+@media(max-width:345px){.top nav a,.top nav .tab{font-size:13px}header.top nav{gap:4px}}
+
 @view-transition{navigation:auto}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.28s}
 .top{view-transition-name:top}
@@ -169,3 +172,5 @@ input::placeholder,textarea::placeholder{color:#8b8683}
 .hero.flat:has(+.quizpage){height:125px}
 @media(min-width:760px){.hero.flat:has(+.quizpage){height:180px}}
 .quizpage h1{text-wrap:balance}
+@media(max-width:389px){.top nav a,.top nav .tab{font-size:14px}}
+@media(max-width:345px){.top nav a,.top nav .tab{font-size:13px}header.top nav{gap:4px}}
