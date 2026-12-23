@@ -180,3 +180,21 @@ table.delta th:first-child, table.delta td:first-child { text-align: left; }
 .login label.keep { display: flex; gap: 8px; align-items: center; margin-top: 12px; font-size: 14px; }
 .login .err { color: #B3261E; margin: 12px 0 0; }
 @media (max-width: 640px) { .top .brand small { display: none; } #sync { display: none; } #sync.bad { display: inline; } input, select, textarea { font-size: 16px !important; } }
+
+
+/* 電腦版：字和報告預覽縮小，手機維持原本大小（匯出的圖片、PDF 不受影響） */
+@media screen and (min-width: 861px) {
+  body { font-size: 14px; }
+  h1 { font-size: 21px; }
+  h2 { font-size: 16px; }
+  .btn, .top nav button { font-size: 13px; }
+  input[type=text], input[type=date], input[type=search], input[type=password], select, textarea { font-size: 14px; }
+  .stu b { font-size: 15px; }
+  .qt { font-size: 15px; }
+  .opt { font-size: 14px; min-height: 40px; padding: 8px 12px; }
+  .summary .ty { font-size: 16px; }
+  .facts b { font-size: 18px; }
+  table.delta { font-size: 14px; }
+  .login .btn { font-size: 15px; }
+  .pages svg, .pages img { max-width: 620px; }
+}
