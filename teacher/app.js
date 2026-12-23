@@ -472,15 +472,15 @@
     var st = getStu(view.id), rec = getRec(st, view.rid); if (!rec) return go('student', { id: view.id });
     var pages = R.buildPages(st, rec);
     app.innerHTML = '<div class="head"><div><button class="link" data-act="backStu">← ' + esc(st.name) + '</button><h1 style="margin-top:6px">報告預覽</h1>' +
-      '<div class="muted">A4 直式 ' + pages.length + ' 頁，下方就是匯出後的樣子。</div></div><div class="row">' +
+      '<div class="muted">A4 直式 ' + pages.length + ' 頁，下方就是匯出後的樣子。手機長按報告，也可以直接存圖片。</div></div><div class="row">' +
       '<button class="btn" data-act="editRec" data-rid="' + rec.id + '">編輯</button>' +
       '<button class="btn dark" data-act="pdf">列印／存 PDF</button>' +
-      '<button class="btn" data-act="png">下載 PNG</button>' +
+      '<button class="btn" data-act="png">存成圖片</button>' +
       '<button class="btn primary" data-act="share">分享到 LINE</button></div></div>' +
       (R.teacherTips(rec.answers).length ? '<div class="card"><span class="muted">老師備課參考（不會出現在報告上）</span>' + tipFullHtml(rec.answers) + '</div>' : '') +
       '<div class="pages">' + pages.join('') + '</div>';
     pngCache = null;
-    makePng(pages).then(function (blob) { pngCache = { blob: blob, rid: rec.id, name: fileBase(st, rec) + '.png' }; }).catch(function () {});
+    makePng(pages).then(function (blob) { pngCache = { blob: blob, rid: rec.id, name: fileBase(st, rec) + '.png' }; showImg(rec.id, pages.length); }).catch(function () {});
   }
   function makePng(pages, scale) {
     scale = scale || 2;
@@ -500,6 +500,35 @@
       imgs.forEach(function (im, i) { g.drawImage(im, 0, i * R.H * scale, R.W * scale, R.H * scale); });
       return new Promise(function (res) { c.toBlob(res, 'image/png'); });
     });
+  }
+  /** 預覽換成真正的圖片，手機長按就能存 */
+  var imgUrl = '';
+  function showImg(rid, n) {
+    var box = app.querySelector('.pages');
+    if (!box || view.name !== 'report' || view.rid !== rid || !pngCache) return;
+    var im = new Image(), url = URL.createObjectURL(pngCache.blob);
+    im.alt = '歌唱人格分析報告'; im.width = R.W; im.height = R.H * n;
+    im.onload = function () {
+      if (!box.isConnected) { URL.revokeObjectURL(url); return; }
+      if (imgUrl) URL.revokeObjectURL(imgUrl);
+      imgUrl = url; box.innerHTML = ''; box.appendChild(im);
+    };
+    im.onerror = function () { URL.revokeObjectURL(url); };
+    im.src = url;
+  }
+  /** iPhone 用下載會跑進「檔案」，改開分享選單才存得進相簿 */
+  function isIOS() { return /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1); }
+  function doSaveImg() {
+    if (isIOS() && navigator.canShare) {
+      if (!pngCache) { toast('圖片準備中，請再按一次'); getPng(); return; }
+      var file = new File([pngCache.blob], pngCache.name, { type: 'image/png' });
+      if (navigator.canShare({ files: [file] })) {
+        toast('選「儲存影像」就會存到相簿');
+        navigator.share({ files: [file] }).catch(function () {});
+        return;
+      }
+    }
+    getPng().then(function (p) { download(p.blob, p.name); toast('圖片已下載'); }).catch(function () { toast('產生圖片失敗，請改用「列印／存 PDF」'); });
   }
   function download(blob, name) {
     var a = document.createElement('a');
@@ -673,7 +702,7 @@
       case 'resetText': draft.texts[ds.f].auto = true; syncTexts(); dirty = true; break;
       case 'saveRec': saveRec(); break;
       case 'pdf': doPdf(); break;
-      case 'png': getPng().then(function (p) { download(p.blob, p.name); toast('已下載 PNG（2 倍解析度）'); }).catch(function () { toast('產生圖片失敗，請改用「列印／存 PDF」'); }); break;
+      case 'png': doSaveImg(); break;
       case 'share': doShare(); break;
       case 'export': doExport(); break;
       case 'import': document.getElementById('importFile').click(); break;

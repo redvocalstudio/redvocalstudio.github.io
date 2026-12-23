@@ -114,7 +114,7 @@ label.f { display: block; font-size: 13px; color: var(--grey); margin-bottom: 4p
 
 /* 報告預覽 */
 .pages { display: flex; flex-direction: column; align-items: center; gap: 18px; }
-.pages svg { width: 100%; max-width: 794px; height: auto; background: #fff; box-shadow: 0 6px 24px rgba(0,0,0,.12); border-radius: 4px; }
+.pages svg, .pages img { width: 100%; max-width: 794px; height: auto; background: #fff; box-shadow: 0 6px 24px rgba(0,0,0,.12); border-radius: 4px; }
 
 /* 進步比較 */
 .cmp { display: grid; grid-template-columns: minmax(0, 420px) 1fr; gap: 18px; align-items: start; }
