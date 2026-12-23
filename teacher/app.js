@@ -399,6 +399,10 @@
       }).join('') + '</div></div>';
     });
     h += '</div>';
+    h += '<div class="card"><h2>今天上課的重點</h2><p class="muted" style="margin-top:-6px">會印在報告的「老師評語」最上面，沒填的不會顯示。</p>' + R.NOTE_FIELDS.map(function (f, i) {
+      return '<div class="tx"><label class="f" for="f-' + f[0] + '">' + f[1] + '</label><input type="text" id="f-' + f[0] + '" data-field="' + f[0] + '" maxlength="60" value="' + esc(d[f[0]] || '') + '" placeholder="' +
+        ['例：主歌的說話感很自然', '例：副歌第一句，尾音放輕', '例：今天錄的副歌第二遍'][i] + '"></div>';
+    }).join('') + '</div>';
     h += '<div class="card"><h2>報告文字</h2><p class="muted" style="margin-top:-6px">依歌唱人格自動產生，可以直接修改。改過的欄位不會再被自動覆蓋。</p>';
     TEXT_FIELDS.forEach(function (f) {
       h += '<div class="tx"><div class="row"><label class="f" style="margin:0" for="t-' + f[0] + '">' + f[1] + '</label><span id="ed-' + f[0] + '"></span></div>' +
@@ -435,7 +439,9 @@
   /** 報告頁的完整帶課建議（只在畫面上，不列印） */
   function tipFullHtml(answers) {
     return R.teacherTips(answers).map(function (t) {
-      return '<p><b>' + t.name + '</b><br>帶進來：' + t.enter + '<br>容易停在：' + t.stop + '<br>要跨過去：' + t.cross + '<br><span class="muted">' + t.tip + '</span></p>';
+      return '<p><b>' + t.name + '</b><br>帶進來：' + t.enter + '<br>容易停在：' + t.stop + '<br>要跨過去：' + t.cross + '<br><span class="muted">' + t.tip + '</span></p>' + (t.look || []).map(function (x) {
+        return '<p><b>' + x[0] + '</b><br>怎麼練：' + x[1] + '<br><span class="muted">過關：' + x[2] + '</span></p>';
+      }).join('');
     }).join('') +
       '<p><b>三個階段的過關標準（每個人都一樣）</b><br>' + (R.tips().stages || []).map(function (x, i) { return (i + 1) + '. ' + x[0] + '：<span class="muted">' + x[1] + '</span>'; }).join('<br>') + '</p>' +
       '<p style="margin-bottom:0"><b>每堂課問三個問題</b><br>' + (R.tips().ask || []).map(function (x, i) { return (i + 1) + '. ' + x; }).join('<br>') + '</p>';

@@ -12,26 +12,26 @@
       learn: '有明確步驟、看得到進度的練習',
       strengths: ['願意重複練習，進步比較穩定', '會把歌準備到熟，上台更安心', '有耐心，能把基本功練扎實'],
       stuck: ['太想唱穩，比較不敢嘗試新唱法', '進步慢下來時，容易懷疑自己'],
-      training: ['每次只練一小段，連續唱穩 3 次再往下', '把每天練了什麼記下來，看見自己的累積', '每週留一次不求完美，試一種新唱法'],
-      next: ['從「唱對」走到「唱給誰聽」', '唱穩之後，選一句大膽加入自己的感受'] },
+      training: ['一次只練一句，連續唱穩 2 次再接下一句', '練完記四件事：原本、改法、結果、下次', '同一句用兩種語氣唱，例如挽留和提醒'],
+      next: ['從「唱對」走到「唱給誰聽」', '練到了：別人聽得出兩種語氣不一樣'] },
     B: { short: '喜歡弄懂原理', desc: '你對「怎麼唱出來的」很好奇，喜歡找出原因，弄懂之後再唱，會更有把握。',
       learn: '先弄懂原理、再動手調整的練習',
       strengths: ['會主動找出問題的原因', '弄懂之後，能自己調整唱法', '對新技巧有好奇心，願意研究'],
       stuck: ['想得太多，反而不敢放開唱', '一直檢查技巧，情緒容易被打斷'],
-      training: ['練之前先問：這個練習在練什麼？', '同一句錄下兩種唱法，比較差別在哪裡', '分析完就完整唱一次，中途不停下來改'],
-      next: ['從「怎麼唱」走到「為什麼想唱這首」', '先放下分析，完整唱一次給自己聽'] },
+      training: ['先錄一次，只選一個地方改，再錄一次比較', '同一句只換一件事，例如只換語氣或只換音量', '最後完整唱一次，不停下來改，只想著唱給誰聽'],
+      next: ['從「怎麼唱」走到「為什麼想唱這首」', '練到了：說得出哪個改法有效，也能一次唱完'] },
     C: { short: '習慣用耳朵學習', desc: '你對聲音很敏銳，容易被好聽的音色吸引，常常聽著聽著就跟著唱，從模仿中找到感覺。',
       learn: '聽示範、跟著唱、再對照錄音的練習',
       strengths: ['會注意音色和聲音的細節', '容易從示範中抓到感覺', '在意聲音質感，願意慢慢調整'],
       stuck: ['唱得太像原唱，比較難找到自己的聲音', '沒有示範時，容易不知道從哪裡開始'],
-      training: ['先聽示範、再跟唱，最後錄音對照', '同一首歌聽 2～3 個版本，找出喜歡的音色', '模仿完，再用自己說話的聲音唱一次'],
-      next: ['從「像原唱」走到「像自己」', '不聽原唱，用自己的聲音唱一次'] },
+      training: ['聽一小句就停掉，再憑記憶唱出來', '只借原唱的一個尾音或停頓，放進另一首熟歌', '同一句錄兩版：學原唱、照自己習慣，挑出更像自己的'],
+      next: ['從「像原唱」走到「像自己」', '練到了：不聽原唱也能唱，說得出哪裡像自己'] },
     D: { short: '重視感受和表達', desc: '你唱歌時最在意感受，喜歡把自己的故事放進歌裡。有共鳴的歌，最能讓你唱出感染力。',
       learn: '從喜歡的歌和情緒出發的練習',
       strengths: ['容易投入歌曲的情緒', '對歌有自己的想法和詮釋', '願意用唱歌表達自己'],
       stuck: ['一投入情緒，容易忽略氣息和音準', '遇到沒感覺的練習，比較難持續'],
-      training: ['用喜歡的歌當練習素材', '唱之前，先想好要唱給誰聽', '先投入唱一次，再專心顧氣息和音準唱一次'],
-      next: ['從「我有感覺」走到「你也聽見了」', '錄下來，聽聽感受有沒有傳出去'] }
+      training: ['唱之前先想：我在哪裡、對誰說、希望他做什麼', '整首只選一句最強，其他地方先收著', '錄音聽兩遍：先找有感覺的字，再找想調整的字'],
+      next: ['從「我有感覺」走到「你也聽見了」', '練到了：別人聽到的感受，跟你想表達的接近'] }
   };
   // Red 的核心理念（原話），印在報告的老師評語下方
   var CORE = '能用自己的聲音，把歌唱進別人跟自己的心裡';
@@ -39,17 +39,22 @@
   var TIPS = { info: {}, stages: [], ask: [] };
   var DISCLAIMER = '本報告的人格分析為 Red Vocal Studio 自訂的歌唱偏好分類，僅供教學參考，並非正式心理診斷。';
   var TEXT_FIELDS = [['strengths', '你的優勢'], ['stuck', '容易卡住的地方'], ['training', '適合你的練習方式'], ['next', '你的下一步'], ['comment', '老師評語']];
+  // 體驗課當場填的三格，印在老師評語最上面；沒填就不顯示
+  var NOTE_FIELDS = [['keep', '最想保留的聲音'], ['fix', '這次先改這一句'], ['compare', '下次比較的錄音']];
 
   /** 依人格自動產生的文字 */
   function autoTexts(rec, studentName) {
     var ps = S.personality(rec.answers), out = {}, wait = '10 題填完後會自動產生。';
     // 單一型列完整內容；混合型每型 2 條；均衡型每型 1 條
+    // 混合型的練習取第 1、3 條，和「練到了」對得起來
     var per = !ps.complete ? 0 : ps.kind === 'single' ? 3 : ps.kind === 'mixed' ? 2 : 1;
     ['strengths', 'stuck', 'training', 'next'].forEach(function (f) {
       if (!ps.complete) { out[f] = wait; return; }
-      var n = (f === 'stuck' || f === 'next') && ps.kind !== 'single' ? 1 : per;
+      var n = f === 'stuck' && ps.kind !== 'single' ? 1 : per;
       out[f] = ps.primary.map(function (k) {
-        return TYPE_INFO[k][f].slice(0, n).map(function (x) { return '・' + x; }).join('\n');
+        var list = TYPE_INFO[k][f];
+        if (f === 'training' && n === 2) list = [list[0], list[2]];
+        return list.slice(0, n).map(function (x) { return '・' + x; }).join('\n');
       }).join('\n');
     });
     if (!ps.complete) out.comment = '';
@@ -378,11 +383,22 @@
     y = Math.max(l, r) + 8 * k;
     s += sectionTitle(48, y, '老師評語', "TEACHER'S NOTE");
     y += 16;
-    var cm = wrap(texts.comment || '', fs, W - 96 - 44);
-    var boxH = r2(Math.max(cm.length, 2) * lh + 28 * k);
+    var cm = wrap(texts.comment || '', fs, W - 96 - 44), lw = 118 * k, notes = [], gap = 0;
+    NOTE_FIELDS.forEach(function (f) {
+      if (!String(rec[f[0]] || '').trim()) return;
+      wrap(String(rec[f[0]]).trim(), fs, W - 96 - 44 - lw).forEach(function (l, i) { notes.push({ label: i ? '' : f[1], t: l.t }); });
+    });
+    if (!texts.comment) cm = [];
+    if (notes.length && cm.length) gap = 8 * k;
+    var boxH = r2(Math.max(cm.length + notes.length, 2) * lh + gap + 28 * k);
     s += '<rect x="48" y="' + r2(y) + '" width="' + (W - 96) + '" height="' + boxH + '" rx="10" fill="' + SOFT + '"/>';
     s += '<rect x="48" y="' + r2(y) + '" width="4" height="' + boxH + '" fill="' + WINE + '"/>';
-    cm.forEach(function (ln, i) { s += txt(72 + ln.x, y + 24 * k + i * lh, ln.t, { size: fs }); });
+    notes.forEach(function (n, i) {
+      var ny = y + 24 * k + i * lh;
+      if (n.label) s += txt(72, ny, n.label, { size: fs, weight: 700, fill: WINE });
+      s += txt(72 + lw, ny, n.t, { size: fs });
+    });
+    cm.forEach(function (ln, i) { s += txt(72 + ln.x, y + 24 * k + gap + (notes.length + i) * lh, ln.t, { size: fs }); });
     y += boxH + 20;
     s += txt(48, y, CORE, { size: 14, weight: 700, fill: WINE });
     s += txt(W - 48, y, '— Red', { size: 14, weight: 700, fill: WINE, anchor: 'end' });
@@ -410,6 +426,6 @@
 
   window.RVSReport = {
     autoTexts: autoTexts, teacherTips: teacherTips, buildPages: buildPages, characterSVG: characterSVG,
-    TEXT_FIELDS: TEXT_FIELDS, CORE: CORE, setTips: setTips, tips: tips, DISCLAIMER: DISCLAIMER, WINE: WINE, W: W, H: H
+    TEXT_FIELDS: TEXT_FIELDS, NOTE_FIELDS: NOTE_FIELDS, CORE: CORE, setTips: setTips, tips: tips, DISCLAIMER: DISCLAIMER, WINE: WINE, W: W, H: H
   };
 })();
