@@ -292,7 +292,7 @@ legend{font-size:14px;font-weight:500;margin:14px 0 6px;padding:0}
 .payrow b{font:500 18px Oswald,"Noto Sans TC",sans-serif;letter-spacing:.03em;overflow-wrap:anywhere}
 .copy{background:none;border:1.5px solid var(--ink);padding:6px 12px;min-height:40px;cursor:pointer;font-size:14px;flex:none}
 </style>
-<link rel="stylesheet" href="app.css?v=9"><link rel="stylesheet" href="test.css?v=1">
+<link rel="stylesheet" href="app.css?v=10"><link rel="stylesheet" href="test.css?v=1">
 </head>
 <body>
 <div class="test">測試版：時段是假資料，不會真的送出</div>
@@ -305,12 +305,12 @@ legend{font-size:14px;font-weight:500;margin:14px 0 6px;padding:0}
     <p class="notice">第一次上課嗎？請先 <button type="button" data-go="buy">購買堂數</button>，老師確認付款後就能用手機號碼（或帳號）和密碼預約。</p>
     <div class="bar">
       <div class="legend">
-        <span><i class="sw-open"></i>可預約</span>
         <span><i class="sw-pend"></i>待確認</span>
         <span><i class="sw-full"></i>已滿</span>
       </div>
       <button class="ghost" id="reload" type="button">重新整理</button>
     </div>
+    <div class="ways" id="ways" hidden></div>
     <div id="msg">載入時段中…</div>
     <div class="booker" id="booker" hidden>
       <section class="cal" aria-label="選擇日期">
@@ -741,8 +741,32 @@ legend{font-size:14px;font-weight:500;margin:14px 0 6px;padding:0}
     months = Array.from(new Set(days.map(d => d.iso.slice(0, 7))));
     if (!byIso[selIso]) selIso = (days.find(d => openCount(d) > 0) || days[0]).iso;
     if (months.indexOf(month) < 0) month = selIso.slice(0, 7);
+    drawWays(days);
     drawCal();
     drawDay();
+  }
+
+  /* 月曆上方的對照：哪幾天可以實體、哪幾天只有線上（時間直接看後台給的時段） */
+  function drawWays(days) {
+    const box = $('#ways');
+    box.textContent = '';
+    [[false, '可實體', '實體或線上都可以'], [true, '線上', '只有線上課']].forEach(([on, tag, name]) => {
+      const by = {};
+      days.filter(d => !!d.online === on && d.slots.length).forEach(d => {
+        const t = d.slots[0].time.split('-')[0] + '–' + d.slots[d.slots.length - 1].time.split('-')[1];
+        (by[t] = by[t] || new Set()).add(d.dow);
+      });
+      const keys = Object.keys(by);
+      if (!keys.length) return;
+      const w = el('div', 'way' + (on ? ' net' : ''));
+      w.appendChild(el('i', null, tag));
+      const t = el('div');
+      t.appendChild(el('b', null, name));
+      keys.sort((a, b) => Math.min(...by[a]) - Math.min(...by[b])).forEach(k => t.appendChild(el('span', null, '週' + [...by[k]].sort().map(n => '一二三四五六日'[n - 1]).join('、') + ' ' + k)));
+      w.appendChild(t);
+      box.appendChild(w);
+    });
+    box.hidden = !box.children.length;
   }
 
   const openCount = d => d.slots.filter(s => s.status === 'open').length;
@@ -770,11 +794,11 @@ legend{font-size:14px;font-weight:500;margin:14px 0 6px;padding:0}
       const d = byIso[iso];
       if (!d) { grid.appendChild(el('div', 'cal-day blank', String(day))); continue; }
       const n = openCount(d);
-      const note = n ? '剩 ' + n : dayState(d);
-      const b = el('button', 'cal-day ' + (n ? 'has' : 'none') + (iso === selIso ? ' sel' : ''), String(day));
+      const note = n ? (d.online ? '線上' : '可實體') : dayState(d);
+      const b = el('button', 'cal-day ' + (n ? 'has' : 'none') + (d.online ? ' net' : '') + (iso === selIso ? ' sel' : ''), String(day));
       b.type = 'button';
       b.appendChild(el('span', null, note));
-      b.setAttribute('aria-label', md(iso) + ' ' + (n ? n + ' 個可約' : note));
+      b.setAttribute('aria-label', md(iso) + ' ' + (n ? (d.online ? '只有線上課' : '實體或線上') + '，' + n + ' 個可約' : note));
       b.setAttribute('aria-pressed', String(iso === selIso));
       b.addEventListener('click', () => {
         selIso = iso;
@@ -797,8 +821,8 @@ legend{font-size:14px;font-weight:500;margin:14px 0 6px;padding:0}
     const h = el('h2', null, '星期' + '一二三四五六日'[d.dow - 1] + ' ' + md(d.iso));
     h.appendChild(el('small', null, n ? n + ' 個可約' : dayState(d)));
     box.appendChild(h);
-    if (d.online && !d.off) box.appendChild(el('p', 'hint', '這天只有線上課，使用 Google Meet。'));
-    const col = el('div', 'day');
+    if (!d.off) box.appendChild(el('p', 'daymode' + (d.online ? ' net' : ''), d.online ? '只有線上課（Google Meet）' : '實體或線上都可以'));
+    const col = el('div', 'day' + (d.online ? ' net' : ''));
     if (d.off) {
       col.appendChild(el('p', 'day-empty', '這天老師休息，請選其他日期。'));
     } else {
