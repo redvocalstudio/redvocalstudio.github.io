@@ -299,7 +299,7 @@ legend{font-size:14px;font-weight:500;margin:14px 0 6px;padding:0}
 .payrow b{font:500 18px Oswald,"Noto Sans TC",sans-serif;letter-spacing:.03em;overflow-wrap:anywhere}
 .copy{background:none;border:1.5px solid var(--ink);padding:6px 12px;min-height:40px;cursor:pointer;font-size:14px;flex:none}
 </style>
-<link rel="stylesheet" href="app.css?v=10">
+<link rel="stylesheet" href="app.css?v=11">
 </head>
 <body>
 <header class="top"><a class="logo" href="./#about">RED VOCAL STUDIO<i>.</i></a>
@@ -310,12 +310,12 @@ legend{font-size:14px;font-weight:500;margin:14px 0 6px;padding:0}
     <p class="notice">第一次上課嗎？請先 <button type="button" data-go="buy">購買堂數</button>，老師確認付款後就能用手機號碼（或帳號）和密碼預約。</p>
     <div class="bar">
       <div class="legend">
-        <span><i class="sw-open"></i>可預約</span>
         <span><i class="sw-pend"></i>待確認</span>
         <span><i class="sw-full"></i>已滿</span>
       </div>
       <button class="ghost" id="reload" type="button">重新整理</button>
     </div>
+    <div class="ways" id="ways" hidden></div>
     <div id="msg">載入時段中…</div>
     <div class="booker" id="booker" hidden>
       <section class="cal" aria-label="選擇日期">
@@ -773,8 +773,32 @@ if (!(window.google && google.script && google.script.run)) {
     months = Array.from(new Set(days.map(d => d.iso.slice(0, 7))));
     if (!byIso[selIso]) selIso = (days.find(d => openCount(d) > 0) || days[0]).iso;
     if (months.indexOf(month) < 0) month = selIso.slice(0, 7);
+    drawWays(days);
     drawCal();
     drawDay();
+  }
+
+  /* 月曆上方的對照：哪幾天可以實體、哪幾天只有線上（時間直接看後台給的時段） */
+  function drawWays(days) {
+    const box = $('#ways');
+    box.textContent = '';
+    [[false, '可實體', '實體或線上都可以'], [true, '線上', '只有線上課']].forEach(([on, tag, name]) => {
+      const by = {};
+      days.filter(d => !!d.online === on && d.slots.length).forEach(d => {
+        const t = d.slots[0].time.split('-')[0] + '–' + d.slots[d.slots.length - 1].time.split('-')[1];
+        (by[t] = by[t] || new Set()).add(d.dow);
+      });
+      const keys = Object.keys(by);
+      if (!keys.length) return;
+      const w = el('div', 'way' + (on ? ' net' : ''));
+      w.appendChild(el('i', null, tag));
+      const t = el('div');
+      t.appendChild(el('b', null, name));
+      keys.sort((a, b) => Math.min(...by[a]) - Math.min(...by[b])).forEach(k => t.appendChild(el('span', null, '週' + [...by[k]].sort().map(n => '一二三四五六日'[n - 1]).join('、') + ' ' + k)));
+      w.appendChild(t);
+      box.appendChild(w);
+    });
+    box.hidden = !box.children.length;
   }
 
   const openCount = d => d.slots.filter(s => s.status === 'open').length;
@@ -802,11 +826,11 @@ if (!(window.google && google.script && google.script.run)) {
       const d = byIso[iso];
       if (!d) { grid.appendChild(el('div', 'cal-day blank', String(day))); continue; }
       const n = openCount(d);
-      const note = n ? '剩 ' + n : dayState(d);
-      const b = el('button', 'cal-day ' + (n ? 'has' : 'none') + (iso === selIso ? ' sel' : ''), String(day));
+      const note = n ? (d.online ? '線上' : '可實體') : dayState(d);
+      const b = el('button', 'cal-day ' + (n ? 'has' : 'none') + (d.online ? ' net' : '') + (iso === selIso ? ' sel' : ''), String(day));
       b.type = 'button';
       b.appendChild(el('span', null, note));
-      b.setAttribute('aria-label', md(iso) + ' ' + (n ? n + ' 個可約' : note));
+      b.setAttribute('aria-label', md(iso) + ' ' + (n ? (d.online ? '只有線上課' : '實體或線上') + '，' + n + ' 個可約' : note));
       b.setAttribute('aria-pressed', String(iso === selIso));
       b.addEventListener('click', () => {
         selIso = iso;
@@ -826,10 +850,11 @@ if (!(window.google && google.script && google.script.run)) {
     const box = $('#dayBox');
     box.textContent = '';
     const n = openCount(d);
-    const h = el('h2', null, (d.dow === 6 ? '星期六 ' : '星期日 ') + md(d.iso));
+    const h = el('h2', null, '星期' + '一二三四五六日'[d.dow - 1] + ' ' + md(d.iso));
     h.appendChild(el('small', null, n ? n + ' 個可約' : dayState(d)));
     box.appendChild(h);
-    const col = el('div', 'day');
+    if (!d.off) box.appendChild(el('p', 'daymode' + (d.online ? ' net' : ''), d.online ? '只有線上課（Google Meet）' : '實體或線上都可以'));
+    const col = el('div', 'day' + (d.online ? ' net' : ''));
     if (d.off) {
       col.appendChild(el('p', 'day-empty', '這天老師休息，請選其他日期。'));
     } else {
@@ -848,10 +873,21 @@ if (!(window.google && google.script && google.script.run)) {
     box.appendChild(col);
   }
 
+  /* 只有線上課的日子：收起「實體」，直接選好「線上」 */
+  function onlyOnline(on) {
+    const [real, net] = ['實體', '線上'].map(v => document.querySelector('input[name="mode"][value="' + v + '"]'));
+    if (on) net.checked = true;
+    else if (real.disabled) net.checked = false; // 從線上日換到週六：讓學生自己重選
+    real.disabled = on;
+    real.closest('.opt').hidden = on;
+    net.dispatchEvent(new Event('change'));
+  }
+
   function openForm(d, s) {
     pick = { date: d.date, time: s.time };
     const label = d.date + ' ' + s.time.replace('-', ' – ');
     $('#when').textContent = label;
+    onlyOnline(!!d.online);
     $('#doneWhen').textContent = label;
     $('#err').textContent = '';
     $('#form').hidden = false;
@@ -1419,10 +1455,17 @@ if (!(window.google && google.script && google.script.run)) {
         const o = document.createElement('option'); o.value = x.time; o.textContent = x.time.split('-')[0]; tSel.appendChild(o);
       });
     };
-    dSel.addEventListener('change', fillT);
-    fillT();
+    const warn = el('p', 'notice');
+    const fillW = () => {
+      const on = byIso[dSel.value].online && u.mode === '實體';
+      warn.hidden = !on;
+      warn.textContent = on ? '這天只有線上課。改過去的話，這堂會從實體變成線上。' : '';
+    };
+    dSel.addEventListener('change', () => { fillT(); fillW(); });
+    fillT(); fillW();
     two.appendChild(dSel); two.appendChild(tSel);
     box.appendChild(two);
+    box.appendChild(warn);
     const err = el('p', 'err');
     const act = el('div', 'act');
     const go = el('button', 'primary', '送出改期申請'); go.type = 'button';
@@ -1443,7 +1486,7 @@ if (!(window.google && google.script && google.script.run)) {
           load();
         })
         .withFailureHandler(() => { go.disabled = false; go.textContent = '送出改期申請'; err.textContent = '連線失敗，請再試一次。'; })
-        .reschedule({ phone: cred.phone, pin: cred.pin, date: u.date, time: u.time, newDate: d.date, newTime: tSel.value, mode: u.mode });
+        .reschedule({ phone: cred.phone, pin: cred.pin, date: u.date, time: u.time, newDate: d.date, newTime: tSel.value, mode: d.online ? '線上' : u.mode });
     });
     box.appendChild(err);
     act.appendChild(go); act.appendChild(no);

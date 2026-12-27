@@ -174,3 +174,17 @@ input::placeholder,textarea::placeholder{color:#8b8683}
 .quizpage h1{text-wrap:balance}
 @media(max-width:389px){.top nav a,.top nav .tab{font-size:14px}}
 @media(max-width:345px){.top nav a,.top nav .tab{font-size:13px}header.top nav{gap:4px}}
+
+/* 上課方式：紅＝可實體，藍＝只有線上 */
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin:0 0 22px}
+.ways[hidden]{display:none}
+.way{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;padding:14px;border:1px solid #7a2621;background:#1d0f0e}
+.way i{font-style:normal;font-weight:700;font-size:14px;line-height:34px;text-align:center;background:var(--red);color:#fff}
+.way b,.way span{display:block}.way b{font-size:16px;line-height:1.5}.way span{font-size:14px;line-height:1.6;color:var(--mute)}
+.way.net{border-color:#2c5674;background:#0d1a24}.way.net i{background:#8ecbf5;color:#0b0b0b}
+.cal-day.has.net{border-color:#2c5674;background:#0d1a24}.cal-day.has.net span{color:#8ecbf5}
+.cal-day.net.sel,.cal-day.net.sel:hover{background:#8ecbf5;border-color:#8ecbf5;color:#0b0b0b}.cal-day.net.sel span{color:#0b0b0b}
+.daymode{margin:14px 0 0;font-weight:700;color:#ff8a83}.daymode.net{color:#8ecbf5}
+.day.net .slot.open{border-color:#2c5674;background:#0d1a24}.day.net .slot.open span{color:#8ecbf5}
+.day.net .slot.open:hover,.day.net .slot.open:focus-visible{background:#8ecbf5;color:#0b0b0b}.day.net .slot.open:hover span,.day.net .slot.open:focus-visible span{color:#0b0b0b}
+@media(max-width:400px){.cal-day.has span{font-size:12px}}
