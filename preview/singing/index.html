@@ -65,6 +65,7 @@ nav{display:flex;gap:clamp(14px,3vw,32px)}nav a{text-decoration:none;font-weight
 .con{background:var(--grain),radial-gradient(120% 90% at 20% 0,#dcd8cf,#b5afa4);color:#161413;--mute:#4b4640;--line:#8d877c;--rt:#a80a12}
 #analysis .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(36px,6vw,88px)}
 .price{font:800 clamp(76px,14vw,132px)/.95 Archivo,sans-serif;font-stretch:112%;margin:30px 0 14px;color:#b50c14}.price span{font-size:.28em;margin-right:8px;vertical-align:.12em}
+.pl{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:28px 0 14px}.pl>div{display:grid;gap:8px;align-content:start;background:#1f1d1b;color:#f3efe8;border-radius:6px;padding:20px}.pl strong{font:800 clamp(30px,5vw,42px)/1.1 Archivo,sans-serif}.pl span{font-size:15px;color:#d8d2c8;min-height:3.4em}.pl .btn{padding:12px 14px;font-size:16px}@media(max-width:560px){.pl{grid-template-columns:minmax(0,1fr)}.pl span{min-height:0}}
 .steps{list-style:none;padding:0;margin:34px 0 0}.steps li{padding:15px 0;border-top:1px solid var(--line)}.steps b{display:block;font-size:18px}
 .ex{background:var(--grain),#191716;color:var(--ink);--mute:#aca69c;padding:clamp(22px,3vw,34px);border-radius:4px;box-shadow:0 34px 60px -26px #000c,inset 0 1px 0 #ffffff24;align-self:start}
 .tape{display:flex;align-items:center;gap:3px;height:84px;margin:20px 0 6px}.tape i{flex:1;background:#77716a;border-radius:1px}.tape i.b{background:#f3efe8}.tape i.c{background:#e8232b}
@@ -72,20 +73,20 @@ nav{display:flex;gap:clamp(14px,3vw,32px)}nav a{text-decoration:none;font-weight
 @media(max-width:800px){#analysis .g{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band con" id="analysis"><div class="in g">
-<div><h2>想知道怎麼練，讓 Red 聽你唱 60 秒</h2><p style="margin-top:16px">免費結果是你對自己的描述。完整報告多了一對耳朵：Red 會親自聽你唱，告訴你第幾秒發生什麼。</p>
-<div class="price"><span>NT$</span>199</div><p class="small mute" style="margin:0 0 24px">一次付清，不會自動扣款。不想上課也沒關係，報告可以單獨買。</p>
-<button class="btn" data-ask>NT$199，我要完整報告</button><p class="small" data-msg role="status" style="margin-top:12px"></p>
-<ol class="steps"><li><b>先做免費測驗，再用 LINE 告訴 Red</b>確認付款方式（轉帳）。</li><li><b>收到你的唱歌習慣報告</b>共 6 章，依你的 24 題答案製作。答案很像的人，有些段落會一樣。</li><li><b>傳 60 秒手機清唱，拿到 Red 的聲音分析</b>歌自己選，不要伴奏、不要修音。收到可以聽的錄音後，7 天內回覆。沒有傳錄音，就不會有這一份。</li></ol></div>
+<div><h2>想知道怎麼練，有兩種選法</h2><p style="margin-top:16px">完整報告照你的答案寫，教你怎麼選歌、怎麼練。想多一對耳朵，就加聲音分析：Red 會親自聽你唱，告訴你第幾秒發生什麼。</p>
+<div class="pl"><div><b>完整報告</b><strong>NT$199</strong><span>唱歌習慣報告，加練唱手冊</span><button class="btn alt" data-ask="199">我要完整報告</button></div><div><b>報告＋聲音分析</b><strong>NT$599</strong><span>上面全部，加 Red 親自聽你唱 60 秒</span><button class="btn" data-ask="599">我要加聲音分析</button></div></div><p class="small mute">一次付清，不會自動扣款。先買 199，之後想加聲音分析，補 NT$400 就好。</p>
+<p class="small" data-msg role="status" style="margin-top:12px"></p>
+<ol class="steps"><li><b>先做免費測驗，再用 LINE 告訴 Red</b>確認付款方式（轉帳）。</li><li><b>收到你的唱歌習慣報告</b>前 10 章依你的 24 題答案製作，後面是一本練唱手冊。手冊的練習每個人都一樣，順序和四週計畫照你的風格排。</li><li><b>選 NT$599 的人，再傳 60 秒手機清唱</b>歌自己選，不要伴奏、不要修音。收到可以聽的錄音後，7 天內回覆。沒有傳錄音，就沒辦法做這一份。</li></ol></div>
 <div class="ex"><h3>Red 的聲音分析會長這樣</h3><span class="small mute">示意內容，不是真實學生的分析</span><div class="tape" id="tape" aria-hidden="true"></div><dl><dt style="--c:#8d877f">00:12　這裡很值得留</dt><dd>這句像在跟人說話，每個字都聽得懂。</dd><dt style="--c:#f3efe8">00:23　先調這裡</dt><dd>句尾的音往下掉了一點。如果你想停在原本的音，可以先練這一句。</dd><dt style="--c:#e8232b">這樣練</dt><dd>先不唱歌詞，用「嗚」唱這一句，停在最後一個音數兩拍，再把歌詞放回來。</dd><dt style="--c:#8d877f">7 天怎麼練</dt><dd>每天大約 10 分鐘。第 1 天和第 7 天各錄一次，放在一起聽。</dd></dl></div>
-<p class="small mute" style="grid-column:1/-1;max-width:none">聲音分析只針對這次錄音，不是能力鑑定，也不能檢查嗓子健康。錄音只用於這次分析，不會公開，回覆後 30 天內刪除。退款規則會在付款前說明。收到聲音分析後 14 天內，購買 4 堂或 8 堂課包，可折抵 NT$199。</p>
+<p class="small mute" style="grid-column:1/-1;max-width:none">聲音分析只針對這次錄音，不是能力鑑定，也不能檢查嗓子健康。錄音只用於這次分析，不會公開，回覆後 30 天內刪除。退款規則會在付款前說明。收到報告或聲音分析後 14 天內，購買 4 堂或 8 堂課包，可折抵 NT$199，每人一次。</p>
 </div></section>
 <style>
 #lt{margin-top:clamp(28px,4vw,48px)}#lt div{display:grid;grid-template-columns:1fr 1.5fr 1fr;align-items:baseline;gap:12px;padding:20px 0;border-top:1px solid var(--line)}#lt b{font-size:clamp(20px,3vw,26px)}#lt b+b{font:800 clamp(26px,5vw,46px)/1.1 Archivo,"Noto Sans TC",sans-serif;font-stretch:112%}#lt span{text-align:right;color:var(--mute)}
 @media(max-width:560px){#lt div{grid-template-columns:4em 1fr}#lt span{grid-column:2;text-align:left;font-size:14px;margin-top:-8px}}
 footer{border-top:1px solid var(--line);padding:32px max(5vw,18px) 44px}
 </style>
-<section class="band" id="lessons"><div class="in"><h2>想直接練，就來上課</h2><p style="margin-top:14px">一對一，每堂 60 分鐘。週六上課，臺北市中山區實體或線上。</p>
-<div id="lt"><div><b>1 堂</b><b>NT$1,400</b><span>先試一次</span></div><div><b>4 堂</b><b>NT$5,300</b><span>每堂 NT$1,325</span></div><div><b>8 堂</b><b>NT$10,000</b><span>每堂 NT$1,250</span></div></div>
+<section class="band" id="lessons"><div class="in"><h2>想直接練，就來上課</h2><p style="margin-top:14px">一對一，每堂 60 分鐘。週六可以到臺北市中山區上課，也可以線上；週三、五晚上和週日下午是線上課。</p>
+<div id="lt"><div><b>線上體驗</b><b>NT$499</b><span>30 分鐘，每人一次</span></div><div><b>1 堂</b><b>NT$1,400</b><span>60 分鐘</span></div><div><b>4 堂</b><b>NT$5,300</b><span>每堂 NT$1,325</span></div><div><b>8 堂</b><b>NT$10,000</b><span>每堂 NT$1,250</span></div></div>
 <p class="small mute" style="margin:14px 0 22px">課包 6 個月內有效。</p><a class="btn alt" id="book" hidden>查看可預約時段</a><p id="nobook" class="small">預約頁即將開放。</p></div></section>
 </main>
 <main id="vquiz" hidden>
@@ -147,8 +148,8 @@ footer{border-top:1px solid var(--line);padding:32px max(5vw,18px) 44px}
 .one{display:block!important}#tq{margin-top:20px;display:grid;gap:10px}#tq span{display:block;background:#0000002e;border-radius:4px;padding:10px 14px;font-size:15px}#tq b{display:block}.two2{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:760px){.two2{grid-template-columns:minmax(0,1fr)}}.cmp{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,5vw,64px);margin:30px 0 0}.cmp ul{margin:10px 0 0;padding:0;list-style:none}.cmp li{padding:10px 0;border-top:1px solid var(--line)}@media(max-width:640px){.cmp{grid-template-columns:minmax(0,1fr)}}</style>
 <section class="band"><div class="in two" style="align-items:center"><img id="card" alt=""><div><h2>問問朋友是哪一種</h2><p id="duo" style="margin:16px 0"></p><p class="small mute" style="margin-bottom:22px">下面那條聲波，是你的 24 個答案畫成的。手機可以長按圖卡儲存。</p><div class="row"><button class="btn" id="save">儲存圖卡</button><button class="btn alt" id="copy">複製分享文字</button></div><p class="small" id="sm" role="status" style="margin-top:12px"></p></div></div></section>
 <section class="band" id="full" style="background:#0c0b0b"><div class="in"><h2>想再多知道一點？</h2><p style="margin-top:14px">上面的結果都是你的，不用付錢。完整報告多的是這些：</p>
-<div class="cmp"><div><h3>你的唱歌習慣報告，6 章</h3><ul><li>六條音軌逐條講，附你選過的答案</li><li>你答案裡其他特別的地方，有幾個講幾個</li><li>什麼時候最投入、唱歌時在注意什麼</li><li>推薦你試試的練歌路線，加兩個小任務</li></ul></div><div><h3>Red 親自聽你唱 60 秒</h3><ul><li>一個很值得留的地方，在第幾秒</li><li>一個可以先調的地方，在第幾秒</li><li>一個練習，和 7 天怎麼練</li></ul></div></div>
-<div class="buy"><div class="price" style="color:var(--ink)"><span>NT$</span>199</div><div><div class="row"><button class="btn" data-ask>NT$199，我要完整報告</button><a href="#analysis">先看範例和流程</a></div><p class="small" data-msg role="status" style="margin-top:12px"></p></div></div></div></section>
+<div class="cmp"><div><h3>完整報告，NT$199</h3><ul><li>六條音軌，24 個答案一題一題講</li><li>你答案裡其他特別的地方，有幾個講幾個</li><li>什麼時候最投入、唱歌時在注意什麼</li><li>怎麼選歌，和照著做的 20 分鐘練歌法</li><li>12 個練習、四週計畫，和卡住時怎麼辦</li></ul></div><div><h3>加聲音分析，NT$599</h3><ul><li>左邊的完整報告全部都有</li><li>Red 親自聽你唱 60 秒</li><li>一個很值得留的地方，在第幾秒</li><li>一個可以先調的地方，在第幾秒</li><li>一個練習，和 7 天怎麼練</li></ul></div></div>
+<div class="pl"><div><b>完整報告</b><strong>NT$199</strong><span>唱歌習慣報告，加練唱手冊</span><button class="btn alt" data-ask="199">我要完整報告</button></div><div><b>報告＋聲音分析</b><strong>NT$599</strong><span>上面全部，加 Red 親自聽你唱 60 秒</span><button class="btn" data-ask="599">我要加聲音分析</button></div></div><p style="margin-top:14px"><a href="#analysis">先看範例和流程</a></p><p class="small" data-msg role="status" style="margin-top:12px"></p></div></section>
 <section class="band" style="padding-top:0"><div class="in"><button class="lnk" id="again">重新測驗</button></div></section>
 </main>
 <footer><div class="in small mute"><p style="max-width:none">名字是為了好玩，分析只根據你的答案。題目依唱歌的場合、注意的地方、練歌的方式設計，還沒有經過足夠的真人測試，不一定能完整描述你。</p><p style="max-width:none;margin-top:6px">這是認識自己的工具，不是心理測驗，也不能診斷嗓音問題。</p></div></footer>
@@ -365,8 +366,8 @@ const code=()=>st.a.map(v=>v??0).join('')+(Object.keys(st.ties).length?'-'+[0,1,
 for(const x of document.querySelectorAll('[data-ask]'))x.addEventListener('click',async()=>{
   const m=x.closest('section').querySelector('[data-msg]');m.replaceChildren();
   if(!st.done||!res().type){m.append(st.done?'你有些事還沒試過，現在買報告會少很多內容。先去唱一次再回來測，比較划算。':'先做完免費測驗，報告才有答案可以寫。');if(!st.done){const a=el('a','開始測驗');a.href='#quiz';m.append(a)}return}
-  const s=`嗨 Red，我想要 NT$199 的完整報告。我的結果是「${TYPE[res().type].n}」，作答代碼 ${code()}。${st.song?`我想唱好的歌是《${st.song}》。`:''}`,ok=await copy(s);
-  m.append('先確認：你可以用手機錄 60 秒清唱給 Red 聽。',ok?'可以的話，訊息已經幫你複製好了，':'可以的話，請把這段話傳給 Red：'+s+' ');const a=el('a','打開 LINE 傳給 Red');a.href=LINKS.line;a.target='_blank';a.rel='noopener';m.append(a)});
+  const v=x.dataset.ask==='599',s=`嗨 Red，我想要 NT$${x.dataset.ask} 的${v?'報告＋聲音分析':'完整報告'}。我的結果是「${TYPE[res().type].n}」，作答代碼 ${code()}。${st.song?`我想唱好的歌是《${st.song}》。`:''}`,ok=await copy(s);
+  m.append(v?'先確認：你可以用手機錄 60 秒清唱給 Red 聽。':'',ok?'訊息已經幫你複製好了，':'請把這段話傳給 Red：'+s+' ');const a=el('a','打開 LINE 傳給 Red');a.href=LINKS.line;a.target='_blank';a.rel='noopener';m.append(a)});
 $('copy').addEventListener('click',async()=>{const t=TYPE[res().type],s=(t?`我的唱歌風格是「${t.n}」：${t.l}`:'我剛做了歌唱人格測驗。')+`你是哪一種？${LINKS.site?' '+LINKS.site:''}`;$('sm').textContent=await copy(s)?'已複製，貼給朋友吧。':s});
 $('save').addEventListener('click',()=>{if(!cur?.b)return;const u=URL.createObjectURL(cur.b),a=el('a');a.href=u;a.download='我的唱歌風格.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),1e4);$('sm').textContent='沒有存到的話，可以長按圖卡儲存。'});
 if(LINKS.booking){for(const x of[$('book'),...document.querySelectorAll('[data-book]')]){x.href=LINKS.booking;x.hidden=false}$('nobook').hidden=true}
