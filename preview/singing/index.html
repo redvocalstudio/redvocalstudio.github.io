@@ -92,7 +92,7 @@ footer{border-top:1px solid var(--line);padding:32px max(5vw,18px) 44px}
 <style>
 #vquiz{min-height:88svh;background:radial-gradient(90% 60% at 50% 0,#4a0a0d88,#0000)}#vquiz .band{padding-top:clamp(96px,14vh,150px)}#vquiz .in{max-width:780px}
 .wv{display:grid;grid-template-columns:repeat(24,1fr);align-items:center;gap:3px;height:64px;margin:10px 0 0}.wv i{height:4px;border-radius:2px;background:#4a453f;transition:height .45s cubic-bezier(.3,1.7,.5,1),background .3s}.wv i.on{background:#efe9de}.wv i.now{background:#f0202a;box-shadow:0 0 12px #f0202a}
-#q{font-size:clamp(27px,5.4vw,42px);line-height:1.32;min-height:4.1em;display:flex;align-items:center;padding:14px 0}
+#q{font-size:clamp(27px,5.4vw,42px);line-height:1.32;min-height:4.1em;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px;padding:14px 0}.when{font-size:clamp(17px,2.6vw,20px);line-height:1.4;padding:5px 12px;border-radius:3px;border:1px solid #6b655c;color:#d8d2c8}.when.s{background:var(--con);border-color:var(--con);color:#1b1918}.when.l{background:#b90d15;border-color:#b90d15;color:#fff}
 .desk{background:var(--grain),linear-gradient(#2c2927,#1b1918);border-radius:8px;padding:22px 14px 14px;box-shadow:inset 0 1px 0 #ffffff33,inset 0 -2px 0 #000,0 34px 60px -24px #000}
 .led{display:grid;grid-template-columns:repeat(25,1fr);gap:3px;margin:0 6px}.led i{height:16px;border-radius:1px;background:#3a3531}.led i.on{background:#efe9de;box-shadow:0 0 8px #efe9de66}.led i.on.h{background:#f0202a;box-shadow:0 0 12px #f0202ab0}
 .fad{position:relative;height:104px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}.fad:active{cursor:grabbing}
@@ -179,10 +179,10 @@ function score(ans,ties={}){
   return{mean,level:Object.fromEntries(Object.entries(mean).map(([k,m])=>[k,level(m)])),axes,few,need,type,second,faint,flat:given.length>11&&new Set(given).size===1};
 }
 // V0.3 公開內容：題目、加問、8 種風格、免費結果頁。可以送到瀏覽器。
-const Q=['學新歌時，我會去想這首歌在說什麼。','一個人唱歌時，我很投入。','練歌時，我會把一首歌分成幾段來練。','唱歌時，我會聽自己的字有沒有唱清楚。','有機會唱給別人聽時，我會想唱。','練一首還不熟的歌時，我會先從頭到尾唱一遍。',
-'學新歌時，我會留意要在哪裡換氣。','有人聽我唱歌時，我很享受。','練歌時，我會把整首歌連續唱好幾遍。','唱歌時，我會想起自己的經歷。','一個人唱歌時，唱完一首我會想再唱一首。','練歌時，我會挑出幾句特別練。',
-'有機會一個人唱歌時，我會想唱。','唱歌時，我會想到歌詞裡的畫面。','練歌時，我喜歡從頭到尾把整首歌唱完。','有人聽我唱歌時，唱完一首我會想再唱一首。','唱歌時，我會注意自己的音有沒有唱準。','練歌時，同一句我會連續唱好幾遍。',
-'有人聽我唱歌時，我很投入。','唱歌時，我會留意自己聲音的大小變化。','整首唱完後，我會回頭練其中幾句。','唱歌時，我會留意歌裡的心情怎麼變化。','一個人唱歌時，我很享受。','練歌快結束時，我會把整首完整唱一遍。'];
+const Q=['學新歌時，我會留意歌詞在說什麼。','一個人唱歌時，我很投入。','練歌時，我會把歌分成幾段來練。','唱歌時，我會注意字有沒有唱清楚。','有機會唱給別人聽時，我會想唱。','練新歌時，我會先從頭到尾唱一遍。',
+'唱歌時，我會留意哪裡要換氣。','有人聽我唱歌時，我很享受。','想把一首歌練熟時，我會整首重複唱好幾遍。','唱到某些歌詞時，我會想起自己遇過的事。','一個人唱歌時，唱完一首我會想再唱一首。','練歌時，我會挑幾句出來單獨練。',
+'有機會一個人唱歌時，我會想唱。','唱歌時，我腦中會出現歌裡的畫面。','練歌時，我喜歡從頭到尾把整首歌唱完。','有人聽我唱歌時，唱完一首我會想再唱一首。','唱歌時，我會注意自己的音有沒有唱準。','練歌時，同一句我會連著唱好幾次。',
+'有人聽我唱歌時，我很投入。','唱歌時，我會留意自己聲音的大小變化。','整首唱完後，我會回頭練其中幾句。','唱歌時，我會留意歌裡的心情有沒有變化。','一個人唱歌時，我很享受。','練歌快結束時，我會把整首歌唱一遍。'];
 const OPT=['非常不像我','不太像我','一半一半','有點像我','非常像我'],SKIP='沒試過，不知道';
 const TIE=[{q:'只能選一個，哪種比較吸引你？',o:['一個人唱','唱給別人聽'],k:['S','L']},{q:'只能選一個，唱歌時你比較喜歡注意什麼？',o:['歌詞和心情','自己的聲音怎麼唱'],k:['E','V']},{q:'只能選一個，你比較喜歡哪種練法？',o:['挑幾句練','整首歌練'],k:['P','W']}];
 const HABIT={S:'一個人唱',L:'有人聽',E:'故事和心情',V:'聲音怎麼唱',P:'練小段',W:'練整首'},AXN=['唱歌的場合','你在注意什麼','你怎麼練歌'],LV=['不太像你','一半一半','有點像你','很像你'];
@@ -207,11 +207,11 @@ const TWIST=[
 [19,5,'唱起來就投入了','有人聽的時候你很投入，可是有機會唱給別人聽，你不太會想唱。對你來說，「想不想唱」和「唱起來投不投入」好像是兩件事。下次猶豫的時候，可以先唱一段副歌就好。'],
 [23,8,'自己唱，比較享受','一個人唱你很享受，有人聽就差很多。有沒有人聽，對你真的有差。想練習唱給別人聽的話，可以先從一個你最信任的人開始。'],
 [8,23,'有人聽，比較享受','有人聽你很享受，一個人唱就差很多。覺得練歌無聊的時候，可以找個人在旁邊聽，或跟朋友輪流唱。'],
-[14,10,'你看到的是歌裡的畫面','你會想到歌詞裡的畫面，但不太會想到自己的經歷。有人唱歌像在翻自己的日記，你的答案比較像在看一部電影。兩種都是進到歌裡的方法。'],
-[10,1,'先想到自己，再想到歌','你會想起自己的經歷，但學新歌時不太會先想它在說什麼。哪天唱膩了一首歌，可以回頭讀一次歌詞，說不定會發現它在講別件事。'],
-[6,24,'整首開始，但不太整首收尾','還不熟的歌你會先整首唱一遍，可是練到快結束時，不太會再完整唱一次。練好的那幾句，很值得放回整首裡聽聽看。'],
-[12,21,'你會挑句子，但不太回頭挑','你會挑幾句特別練，可是整首唱完後不太會再回頭。可以試試先唱完整首再挑，挑到的句子可能會不一樣。'],
-[17,18,'你會注意音準，但不太重複','你會注意音有沒有唱準，但不太會同一句連續唱好幾遍。下次聽到在意的那個音，多唱兩次就好，不用磨很久。']];
+[14,10,'你看到的是歌裡的畫面','你腦中會出現歌裡的畫面，但不太會想起自己遇過的事。有人唱歌像在翻自己的日記，你的答案比較像在看一部電影。兩種都是進到歌裡的方法。'],
+[10,1,'先想到自己，再想到歌','你會想起自己遇過的事，但學新歌時不太會留意歌詞在說什麼。哪天唱膩了一首歌，可以回頭讀一次歌詞，說不定會發現它在講別件事。'],
+[6,24,'整首開始，但不太整首收尾','新歌你會先整首唱一遍，可是練到快結束時，不太會再整首唱一次。練好的那幾句，很值得放回整首裡聽聽看。'],
+[12,21,'你會挑句子，但不太回頭挑','你會挑幾句單獨練，可是整首唱完後不太會再回頭。可以試試先唱完整首再挑，挑到的句子可能會不一樣。'],
+[17,18,'你會注意音準，但不太重複','你會注意音有沒有唱準，但不太會同一句連著唱好幾次。下次聽到在意的那個音，多唱兩次就好，不用磨很久。']];
 // 沒有明顯差別的人：講最像他的習慣；連這個都沒有，就老實說
 const STRONG={S:'自己唱的時候，你最像你自己選的那個樣子。洗澡、開車、走路回家，都算一場。',L:'有人在聽，這件事對你很有吸引力。不一定要舞台，一個人聽也算。',E:'歌詞和心情，是你最常注意的地方。選歌的時候，先看歌詞說不定比先聽旋律更快選到。',V:'你常常在聽自己的聲音。把聽到的寫下來，一次一句，會很有用。',P:'你最像的是把歌拆開來練。拆完記得裝回去，整首聽一次。',W:'你最像的是整首唱。唱完馬上記一個地方，下一遍就有事情可以玩。'};
 const EVEN='六條音軌裡，沒有哪一條你覺得很像自己。這不是壞事，只是目前看不出固定的習慣，也可能要看是哪首歌。過一陣子再測，看看會不會不一樣。';
@@ -265,7 +265,7 @@ const SCN={"SEP":["<path d=\"M0 214h400v66H0z\" fill=\"#0a0808\"/><path d=\"M0 0
 
 // 上線前確認這三個連結
 const LINKS={line:'https://line.me/R/ti/p/@624laiaf',booking:'https://redvocalstudio.github.io/booking.html#book',site:''};
-const $=i=>document.getElementById(i),N=41,STORE='red-sing-v3',calm=matchMedia('(prefers-reduced-motion:reduce)').matches,TS=Object.keys(TYPE);
+const $=i=>document.getElementById(i),N=41,STORE='red-sing-v31',calm=matchMedia('(prefers-reduced-motion:reduce)').matches,TS=Object.keys(TYPE);
 const hs=(k,n=N)=>Array.from({length:n},(_,i)=>Math.min(1,Math.max(.05,WF[k](i/(n-1),i))));
 const el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
 // 狀態：a 答案（1 到 5，null 是沒試過）、ties 加問、song 歌名、i 第幾步、done 做完了
@@ -289,12 +289,12 @@ const wave=a=>Array.from({length:24},(_,i)=>a[i]==null?.08:Math.min(1,.12+a[i]*.
 function paint(v){const p=v==null?2:v-1;$('kn').style.left=10+p*20+'%';$('fad').classList.toggle('idle',v==null);
   const on=v==null?0:Math.round(3+p*5.5);[...$('led').children].forEach((e,j)=>e.className=(j<on?'on':'')+(j>17?' h':''))}
 function drawWave(i){const w=wave(st.a);[...$('wv').children].forEach((e,j)=>{const on=j<st.a.length&&st.a[j]!=null;e.style.height=on?w[j]*100+'%':'4px';e.className=(on?'on':'')+(j===i?' now':'')})}
-const HINT=i=>i?{L:'朋友、家人、KTV，有在聽你唱就算。',P:'想把一首歌唱熟的時候。沒這樣練，選「不像我」。',W:'想把一首歌唱熟的時候。沒這樣練，選「不像我」。'}[Object.keys(KEY).find(k=>KEY[k].includes(i+1))]||'':'照第一個感覺選就好，沒有哪個答案比較好。';
+const HINT=i=>i?{S:'只想沒有別人在聽的時候。',L:'只想有人在聽的時候。朋友、家人、KTV 都算。',P:'想把一首歌唱熟的時候。沒這樣練，選「不像我」。',W:'想把一首歌唱熟的時候。沒這樣練，選「不像我」。'}[Object.keys(KEY).find(k=>KEY[k].includes(i+1))]||'':'照第一個感覺選就好，沒有哪個答案比較好。';
 function quiz(focus){
   const l=steps();st.i=Math.min(st.i,l.length-1);const s=l[st.i],isQ=s.k==='q',two=s.k==='tie';
   $('con').hidden=!isQ;$('opts').hidden=!isQ&&!two;$('skip').hidden=!isQ;$('extra').hidden=isQ||two;$('extra').replaceChildren();drawWave(isQ?s.i:-1);
   $('back').textContent=st.i?'上一題':'回首頁';
-  if(isQ){const left=24-s.i;$('qc').textContent=s.i===12?'一半了，還有 12 題':left<=3?(left===1?'最後一題':`剩 ${left} 題`):`第 ${s.i+1} 題，共 24 題`;$('q').textContent=Q[s.i];$('hint').textContent=HINT(s.i);$('opts').className='five';
+  if(isQ){const left=24-s.i;$('qc').textContent=s.i===12?'一半了，還有 12 題':left<=3?(left===1?'最後一題':`剩 ${left} 題`):`第 ${s.i+1} 題，共 24 題`;{const c=Q[s.i].indexOf('，'),w=el('span',Q[s.i].slice(0,c),'when '+(KEY.S.includes(s.i+1)?'s':KEY.L.includes(s.i+1)?'l':''));$('q').replaceChildren(w,el('span',Q[s.i].slice(c+1)))}$('hint').textContent=HINT(s.i);$('opts').className='five';
     $('opts').innerHTML=OPT.map((o,i)=>{const c=[o.slice(0,2),o.slice(2)];return`<button data-o="${i+1}" aria-pressed="${st.a[s.i]===i+1}">${c.map(x=>`<span>${x}</span>`).join('')}</button>`}).join('');
     $('skip').textContent=SKIP;$('skip').setAttribute('aria-pressed',st.a.length>s.i&&st.a[s.i]===null);paint(st.a[s.i])}
   else if(two){const t=TIE[s.i];$('qc').textContent='你兩邊很接近，多問一題就好';$('q').textContent=t.q;$('hint').textContent='';$('opts').className='two';$('opts').innerHTML=t.o.map((o,i)=>`<button data-o="${i+1}" aria-pressed="${st.ties[s.i]===t.k[i]}">${o}</button>`).join('')}
