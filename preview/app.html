@@ -550,7 +550,7 @@ legend{font-size:14px;font-weight:500;margin:14px 0 6px;padding:0}
 </div>
 
 
-<script src="demo.js?v=9"></script>
+<script src="demo.js?v=10"></script>
 <script>
 {
   const $ = s => document.querySelector(s);
@@ -794,9 +794,10 @@ legend{font-size:14px;font-weight:500;margin:14px 0 6px;padding:0}
     const box = $('#dayBox');
     box.textContent = '';
     const n = openCount(d);
-    const h = el('h2', null, (d.dow === 6 ? '星期六 ' : '星期日 ') + md(d.iso));
+    const h = el('h2', null, '星期' + '一二三四五六日'[d.dow - 1] + ' ' + md(d.iso));
     h.appendChild(el('small', null, n ? n + ' 個可約' : dayState(d)));
     box.appendChild(h);
+    if (d.online && !d.off) box.appendChild(el('p', 'hint', '這天只有線上課，使用 Google Meet。'));
     const col = el('div', 'day');
     if (d.off) {
       col.appendChild(el('p', 'day-empty', '這天老師休息，請選其他日期。'));
@@ -816,10 +817,21 @@ legend{font-size:14px;font-weight:500;margin:14px 0 6px;padding:0}
     box.appendChild(col);
   }
 
+  /* 只有線上課的日子：收起「實體」，直接選好「線上」 */
+  function onlyOnline(on) {
+    const [real, net] = ['實體', '線上'].map(v => document.querySelector('input[name="mode"][value="' + v + '"]'));
+    if (on) net.checked = true;
+    else if (real.disabled) net.checked = false; // 從線上日換到週六：讓學生自己重選
+    real.disabled = on;
+    real.closest('.opt').hidden = on;
+    net.dispatchEvent(new Event('change'));
+  }
+
   function openForm(d, s) {
     pick = { date: d.date, time: s.time };
     const label = d.date + ' ' + s.time.replace('-', ' – ');
     $('#when').textContent = label;
+    onlyOnline(!!d.online);
     $('#doneWhen').textContent = label;
     $('#err').textContent = '';
     $('#form').hidden = false;
@@ -1412,10 +1424,17 @@ legend{font-size:14px;font-weight:500;margin:14px 0 6px;padding:0}
         const o = document.createElement('option'); o.value = x.time; o.textContent = x.time.split('-')[0]; tSel.appendChild(o);
       });
     };
-    dSel.addEventListener('change', fillT);
-    fillT();
+    const warn = el('p', 'notice');
+    const fillW = () => {
+      const on = byIso[dSel.value].online && u.mode === '實體';
+      warn.hidden = !on;
+      warn.textContent = on ? '這天只有線上課。改過去的話，這堂會從實體變成線上。' : '';
+    };
+    dSel.addEventListener('change', () => { fillT(); fillW(); });
+    fillT(); fillW();
     two.appendChild(dSel); two.appendChild(tSel);
     box.appendChild(two);
+    box.appendChild(warn);
     const err = el('p', 'err');
     const act = el('div', 'act');
     const go = el('button', 'primary', '送出改期申請'); go.type = 'button';
@@ -1436,7 +1455,7 @@ legend{font-size:14px;font-weight:500;margin:14px 0 6px;padding:0}
           load();
         })
         .withFailureHandler(() => { go.disabled = false; go.textContent = '送出改期申請'; err.textContent = '連線失敗，請再試一次。'; })
-        .reschedule({ phone: cred.phone, pin: cred.pin, date: u.date, time: u.time, newDate: d.date, newTime: tSel.value, mode: u.mode });
+        .reschedule({ phone: cred.phone, pin: cred.pin, date: u.date, time: u.time, newDate: d.date, newTime: tSel.value, mode: d.online ? '線上' : u.mode });
     });
     box.appendChild(err);
     act.appendChild(go); act.appendChild(no);

@@ -16,7 +16,11 @@
   const ymd = d => d.getFullYear() + '/' + two(d.getMonth() + 1) + '/' + two(d.getDate());
   const sats = [];
   { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + ((6 - d.getDay() + 7) % 7 || 7)); for (let i = 0; i < 12; i++) { sats.push(new Date(d)); d.setDate(d.getDate() + 7); } }
-  const label = d => ymd(d) + '（六）';
+  const label = d => ymd(d) + '（' + '日一二三四五六'[d.getDay()] + '）';
+  // 上課時間要和後端 CONFIG.HOURS、ONLINE_DAYS 一樣
+  const HOURS = { 3: [19, 22], 5: [19, 22], 6: [11, 18], 7: [12, 17] }, ONLINE = [3, 5, 7];
+  const opens = [];
+  for (let i = 2; i < 86; i++) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + i); if (HOURS[d.getDay() || 7]) opens.push(d); }
   const later = m => { const d = new Date(); d.setMonth(d.getMonth() + m); return ymd(d); };
   let db = null;
   try { db = JSON.parse(PV.getItem('db') || 'null'); } catch (e) {}
@@ -26,13 +30,13 @@
   const save = () => PV.setItem('db', JSON.stringify(db));
   const ON = { '待確認': 1, '確認': 1, '改期待確認': 1 };
   const F = {
-    getSlots: () => ({ info, days: sats.map((d, i) => {
-      const off = i === 3, slots = [];
-      for (let h = 11; h < 18; h++) {
+    getSlots: () => ({ info, days: opens.map((d, i) => {
+      const dow = d.getDay() || 7, off = i === 9, slots = [];
+      for (let h = HOURS[dow][0]; h < HOURS[dow][1]; h++) {
         const time = h + ':00-' + (h + 1) + ':00', me = db.lessons.find(l => l.date === label(d) && l.time === time && ON[l.status]);
         slots.push({ time, status: off ? 'off' : me ? (me.status === '確認' ? 'booked' : 'pending') : (h * 3 + i * 5) % 11 === 0 ? 'booked' : (h + i * 2) % 9 === 0 ? 'pending' : 'open' });
       }
-      return { iso: ymd(d).replace(/\//g, '-'), date: label(d), dow: 6, off, slots };
+      return { iso: ymd(d).replace(/\//g, '-'), date: label(d), dow, online: ONLINE.indexOf(dow) >= 0, off, slots };
     }) }),
     checkCoupon: f => {
       const p = PLANS.find(x => x.n === Number(f.plan));
